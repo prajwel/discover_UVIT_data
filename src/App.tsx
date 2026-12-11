@@ -323,7 +323,7 @@ export default function App() {
                 </span>
               </div>
               <p className="text-sm text-[#2C3E4A]">
-                Resolve astronomical target names via SIMBAD/NED, search J2000 sky coordinates, filter by optical passband, and link directly to Level 2 products hosted at ISSDC.
+                Resolve astronomical target names via SIMBAD/NED, search J2000 sky coordinates, filter by passband, and link directly to Level 2 products hosted at ISSDC.
               </p>
             </div>
             <div className="text-xs text-[#4A6270] font-mono tabular-nums shrink-0">
@@ -339,7 +339,7 @@ export default function App() {
                   <span>UVIT Level 2 Data Release v7 &amp; Pipeline v7</span>
                 </div>
                 <p className="text-xs text-[#141E26] leading-relaxed">
-                  <strong>UVIT Data Release version 7: Regenerated high-level UVIT data products</strong> (Joseph et al., arXiv:2504.00982v1) — documents the Level 2 Data Release v7 catalog and explains the <strong>UVIT Level 2 pipeline version 7</strong>.
+                  <strong>UVIT Data Release version 7: Regenerated high-level UVIT data products</strong> (Joseph et al., arXiv:2504.00982v1) — data release paper describing UVIT Level 2 Data Release version 7 and explaining the <strong>UVIT Level 2 pipeline version 7</strong>.
                 </p>
               </div>
               <a
