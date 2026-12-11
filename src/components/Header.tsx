@@ -1,20 +1,16 @@
 import React from 'react';
 
 interface HeaderProps {
-  activeSection: 'catalog' | 'skymap';
   queueCount: number;
-  onScrollTo: (section: 'catalog' | 'skymap') => void;
+  onScrollToCatalog: () => void;
   onOpenFiltersModal: () => void;
-  onOpenSyncModal: () => void;
   onOpenQueueModal: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
-  activeSection,
   queueCount,
-  onScrollTo,
+  onScrollToCatalog,
   onOpenFiltersModal,
-  onOpenSyncModal,
   onOpenQueueModal,
 }) => {
   return (
@@ -24,35 +20,20 @@ export const Header: React.FC<HeaderProps> = ({
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            onScrollTo('catalog');
+            onScrollToCatalog();
           }}
           className="font-display text-2xl font-bold tracking-wide text-[#141E26] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E]"
         >
-          UVIT Archive
+          UVIT Data Discovery Portal
         </a>
 
         <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider text-[#2C3E4A]">
           <button
             type="button"
-            onClick={() => onScrollTo('catalog')}
-            className={`whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E] ${
-              activeSection === 'catalog'
-                ? 'border-[#00617E] text-[#00617E]'
-                : 'border-transparent hover:text-[#00617E] hover:border-[#94B6C4]'
-            }`}
+            onClick={onScrollToCatalog}
+            className="whitespace-nowrap shrink-0 py-1.5 border-b-2 border-[#00617E] text-[#00617E] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E]"
           >
             Observations
-          </button>
-          <button
-            type="button"
-            onClick={() => onScrollTo('skymap')}
-            className={`whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E] ${
-              activeSection === 'skymap'
-                ? 'border-[#00617E] text-[#00617E]'
-                : 'border-transparent hover:text-[#00617E] hover:border-[#94B6C4]'
-            }`}
-          >
-            Sky Coverage
           </button>
           <button
             type="button"
@@ -60,13 +41,6 @@ export const Header: React.FC<HeaderProps> = ({
             className="whitespace-nowrap shrink-0 py-1.5 border-b-2 border-transparent hover:text-[#00617E] hover:border-[#94B6C4] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E]"
           >
             Filter Passbands
-          </button>
-          <button
-            type="button"
-            onClick={onOpenSyncModal}
-            className="whitespace-nowrap shrink-0 py-1.5 border-b-2 border-transparent hover:text-[#00617E] hover:border-[#94B6C4] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E]"
-          >
-            Sync &amp; Host
           </button>
         </nav>
 

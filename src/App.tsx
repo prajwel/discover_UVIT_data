@@ -4,6 +4,7 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
+import { BookOpen, ExternalLink, Info } from 'lucide-react';
 import { BatchQueueModal } from './components/BatchQueueModal';
 import { FilterBar } from './components/FilterBar';
 import { FilterReferenceModal } from './components/FilterReferenceModal';
@@ -56,7 +57,6 @@ export default function App() {
   const [resolveError, setResolveError] = useState<string | null>(null);
 
   const [selectedObs, setSelectedObs] = useState<UvitObservation | null>(null);
-  const [activeSection, setActiveSection] = useState<'catalog' | 'skymap'>('catalog');
   const [queueModalOpen, setQueueModalOpen] = useState(false);
   const [filtersModalOpen, setFiltersModalOpen] = useState(false);
   const [syncModalOpen, setSyncModalOpen] = useState(false);
@@ -293,9 +293,8 @@ export default function App() {
     });
   };
 
-  const scrollToSection = (section: 'catalog' | 'skymap') => {
-    setActiveSection(section);
-    const el = document.getElementById(section);
+  const scrollToCatalog = () => {
+    const el = document.getElementById('catalog');
     if (el) {
       el.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -304,11 +303,9 @@ export default function App() {
   return (
     <div id="top" className="min-h-screen flex flex-col mast-canvas-bg text-[#141E26]">
       <Header
-        activeSection={activeSection}
         queueCount={queuedFiles.length}
-        onScrollTo={scrollToSection}
+        onScrollToCatalog={scrollToCatalog}
         onOpenFiltersModal={() => setFiltersModalOpen(true)}
-        onOpenSyncModal={() => setSyncModalOpen(true)}
         onOpenQueueModal={() => setQueueModalOpen(true)}
       />
 
@@ -316,21 +313,65 @@ export default function App() {
         {/* Intro + 4-Cell Telemetry Strip */}
         <section className="space-y-4">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div className="space-y-1.5 max-w-2xl">
+            <div className="space-y-1.5 max-w-3xl">
               <div className="flex flex-wrap items-center gap-2.5">
                 <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#141E26] [text-wrap:balance]">
-                  Search UVIT for
+                  UVIT Data Discovery Portal
                 </h1>
                 <span className="inline-block bg-[#00617E] px-3 py-1 font-display text-lg sm:text-xl font-semibold tracking-wide text-white">
-                  AstroSat - Ultraviolet Imaging Telescope (Level 2)
+                  AstroSat · UVIT Level 2 (DR v7)
                 </span>
               </div>
               <p className="text-sm text-[#2C3E4A]">
-                Resolve astronomical target names via SIMBAD/NED, search J2000 sky coordinates, filter by optical passband, and download Level 2 products directly from ISSDC.
+                Resolve astronomical target names via SIMBAD/NED, search J2000 sky coordinates, filter by optical passband, and link directly to Level 2 products hosted at ISSDC.
               </p>
             </div>
-            <div className="text-xs text-[#4A6270] font-mono tabular-nums">
+            <div className="text-xs text-[#4A6270] font-mono tabular-nums shrink-0">
               Metadata index: {payload?.generatedAt ? payload.generatedAt.slice(0, 10) : '—'}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
+            <div className="lg:col-span-7 border border-[#8CB9CB] border-l-4 border-l-[#00617E] bg-[#EBF3F7] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="space-y-1">
+                <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#00617E]">
+                  <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>UVIT Level 2 Data Release v7 &amp; Pipeline v7</span>
+                </div>
+                <p className="text-xs text-[#141E26] leading-relaxed">
+                  <strong>UVIT Data Release version 7: Regenerated high-level UVIT data products</strong> (Joseph et al., arXiv:2504.00982v1) — documents the Level 2 Data Release v7 catalog and explains the <strong>UVIT Level 2 pipeline version 7</strong>.
+                </p>
+              </div>
+              <a
+                href="https://arxiv.org/html/2504.00982v1"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-1.5 bg-[#00617E] px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#004A61] transition-colors whitespace-nowrap shrink-0"
+              >
+                <span>Read DR v7 Paper</span>
+                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+              </a>
+            </div>
+
+            <div className="lg:col-span-5 border border-[#B7CCD6] bg-white px-4 py-3 flex items-start gap-2.5">
+              <Info className="h-4 w-4 text-[#A75000] shrink-0 mt-0.5" aria-hidden="true" />
+              <div className="space-y-0.5 text-xs">
+                <div className="font-semibold uppercase tracking-wider text-[11px] text-[#A75000]">
+                  ISSDC Search Disclaimer
+                </div>
+                <p className="text-[#2C3E4A] leading-relaxed">
+                  This portal only provides a faster, target-resolved search interface over public metadata. All UVIT Level 2 data products remain hosted and served exclusively by{' '}
+                  <a
+                    href={ISSDC_DATA_BASE}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-semibold text-[#00617E] hover:underline"
+                  >
+                    ISSDC
+                  </a>
+                  .
+                </p>
+              </div>
             </div>
           </div>
 
@@ -454,9 +495,17 @@ export default function App() {
       <footer className="border-t border-[#B7CCD6] bg-white py-5 px-4 sm:px-6 text-xs text-[#4A6270]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4">
           <div>
-            Level 2 data sourced from Indian Space Science Data Centre (ISSDC) AstroSat UVIT archive; target resolution via CDS Sesame (SIMBAD/NED).
+            UVIT Data Discovery Portal — search interface for AstroSat UVIT Level 2 products hosted at the Indian Space Science Data Centre (ISSDC); target resolution via CDS Sesame (SIMBAD/NED).
           </div>
           <div className="flex items-center gap-4 font-mono">
+            <a
+              href="https://arxiv.org/html/2504.00982v1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-[#00617E] hover:underline transition-colors"
+            >
+              DR v7 Paper (arXiv:2504.00982v1)
+            </a>
             <a
               href={ISSDC_METADATA_URL}
               target="_blank"
@@ -473,6 +522,13 @@ export default function App() {
             >
               data/uvit/
             </a>
+            <button
+              type="button"
+              onClick={() => setSyncModalOpen(true)}
+              className="text-[#4A6270] hover:text-[#00617E] hover:underline transition-colors cursor-pointer"
+            >
+              Load custom JSON
+            </button>
           </div>
         </div>
       </footer>
