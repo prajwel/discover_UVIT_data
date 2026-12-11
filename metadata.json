@@ -1,0 +1,6 @@
+{
+  "name": "AstroSat UVIT Data Archive",
+  "description": "Static, lightweight browser archive for searching, mapping, and downloading AstroSat Ultraviolet Imaging Telescope (UVIT) Level 1 and Level 2 observation products from ISSDC.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
