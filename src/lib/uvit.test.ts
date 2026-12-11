@@ -3,20 +3,25 @@ import assert from 'node:assert/strict';
 import {
   angularSeparationDeg,
   buildIssdcDownloadUrl,
+  equatorialToGalactic,
   extractFilterCodes,
   filterObservations,
   formatDecDms,
   formatRaHms,
+  galacticToEquatorial,
   generateCsvExport,
   generateDownloadScript,
+  getPointRadiusPx,
   normalizeCatalogText,
   normalizeUvitJson,
   parseDecInput,
   parseRaInput,
   parseSesameResponse,
   projectAitoff,
+  projectGalacticAitoff,
   sortObservations,
   unprojectAitoff,
+  unprojectGalacticAitoff,
   type UvitObservation,
 } from './uvit';
 
@@ -155,6 +160,47 @@ test('Aitoff projection and inverse round-trip cleanly', () => {
   assert.ok(inv !== null);
   assert.ok(Math.abs(inv.ra - 223.068) < 0.05);
   assert.ok(Math.abs(inv.dec - 39.203) < 0.05);
+});
+
+test('Equatorial <-> Galactic transform and Galactic Aitoff match IAU sky conventions', () => {
+  // Galactic Center (Sgr A* ~ RA 266.4168, Dec -29.0078 -> l ~ 359.94/0, b ~ -0.05)
+  const gc = equatorialToGalactic(266.4168, -29.0078);
+  const gcLWrapped = gc.l > 180 ? gc.l - 360 : gc.l;
+  assert.ok(Math.abs(gcLWrapped) < 0.25);
+  assert.ok(Math.abs(gc.b) < 0.25);
+
+  // North Galactic Pole -> b = +90
+  const ngp = equatorialToGalactic(192.85948, 27.12825);
+  assert.ok(Math.abs(ngp.b - 90) < 1e-4);
+
+  // M31 (RA 10.6847, Dec +41.2687 -> l ~ 121.17, b ~ -21.57)
+  const m31 = equatorialToGalactic(10.6847, 41.2687);
+  assert.ok(Math.abs(m31.l - 121.17) < 0.15);
+  assert.ok(Math.abs(m31.b + 21.57) < 0.15);
+
+  // Round-trip Galactic -> Equatorial -> Galactic
+  const eqRt = galacticToEquatorial(m31.l, m31.b);
+  assert.ok(Math.abs(eqRt.ra - 10.6847) < 1e-3);
+  assert.ok(Math.abs(eqRt.dec - 41.2687) < 1e-3);
+
+  // Galactic Aitoff centers l=0, b=0; l=210 is on left (x < 0), l=150 is on right (x > 0)
+  const center = projectGalacticAitoff(0, 0);
+  assert.ok(Math.abs(center.x) < 1e-9 && Math.abs(center.y) < 1e-9);
+  assert.ok(projectGalacticAitoff(210, 0).x < 0);
+  assert.ok(projectGalacticAitoff(150, 0).x > 0);
+
+  const gProj = projectGalacticAitoff(280.5, -32.9);
+  const gInv = unprojectGalacticAitoff(gProj.x, gProj.y);
+  assert.ok(gInv !== null);
+  assert.ok(Math.abs(gInv.l - 280.5) < 0.05);
+  assert.ok(Math.abs(gInv.b + 32.9) < 0.05);
+});
+
+test('getPointRadiusPx scales monotonically with log10 total exposure time', () => {
+  const rShort = getPointRadiusPx(120, 0);
+  const rMed = getPointRadiusPx(4364, 4391);
+  const rDeep = getPointRadiusPx(100000, 80000);
+  assert.ok(rShort >= 2.2 && rShort < rMed && rMed < rDeep && rDeep <= 6.2);
 });
 
 test('normalizeCatalogText and filterObservations support flexible catalog matching', () => {

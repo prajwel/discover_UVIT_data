@@ -412,6 +412,51 @@ export function formatDecDms(decDeg: number): string {
   return `${sign}${String(d).padStart(2, '0')}° ${String(m).padStart(2, '0')}' ${s.toFixed(1).padStart(4, '0')}"`;
 }
 
+export const NGP_RA_DEG = 192.85948;
+export const NGP_DEC_DEG = 27.12825;
+export const NCP_L_DEG = 122.93192;
+
+export function equatorialToGalactic(raDeg: number, decDeg: number): { l: number; b: number } {
+  const ra = raDeg * DEG2RAD;
+  const dec = decDeg * DEG2RAD;
+  const ngpRa = NGP_RA_DEG * DEG2RAD;
+  const ngpDec = NGP_DEC_DEG * DEG2RAD;
+
+  const sinB =
+    Math.sin(dec) * Math.sin(ngpDec) +
+    Math.cos(dec) * Math.cos(ngpDec) * Math.cos(ra - ngpRa);
+  const b = Math.asin(Math.min(1, Math.max(-1, sinB))) * RAD2DEG;
+
+  const y = Math.cos(dec) * Math.sin(ra - ngpRa);
+  const x =
+    Math.sin(dec) * Math.cos(ngpDec) -
+    Math.cos(dec) * Math.sin(ngpDec) * Math.cos(ra - ngpRa);
+
+  const l = ((NCP_L_DEG - Math.atan2(y, x) * RAD2DEG) % 360 + 360) % 360;
+  return { l, b };
+}
+
+export function galacticToEquatorial(lDeg: number, bDeg: number): { ra: number; dec: number } {
+  const l = lDeg * DEG2RAD;
+  const b = bDeg * DEG2RAD;
+  const ngpRa = NGP_RA_DEG * DEG2RAD;
+  const ngpDec = NGP_DEC_DEG * DEG2RAD;
+  const ncpL = NCP_L_DEG * DEG2RAD;
+
+  const sinDec =
+    Math.sin(b) * Math.sin(ngpDec) +
+    Math.cos(b) * Math.cos(ngpDec) * Math.cos(ncpL - l);
+  const dec = Math.asin(Math.min(1, Math.max(-1, sinDec))) * RAD2DEG;
+
+  const y = Math.cos(b) * Math.sin(ncpL - l);
+  const x =
+    Math.sin(b) * Math.cos(ngpDec) -
+    Math.cos(b) * Math.sin(ngpDec) * Math.cos(ncpL - l);
+
+  const ra = (((ngpRa + Math.atan2(y, x)) * RAD2DEG) % 360 + 360) % 360;
+  return { ra, dec };
+}
+
 export function projectAitoff(raDeg: number, decDeg: number): { x: number; y: number } {
   const wrappedRa = ((raDeg % 360) + 360) % 360;
   const lonDeg = 180 - wrappedRa;
@@ -452,9 +497,56 @@ export function unprojectAitoff(x: number, y: number): { ra: number; dec: number
   return { ra, dec };
 }
 
+export function projectGalacticAitoff(lDeg: number, bDeg: number): { x: number; y: number } {
+  const wrappedL = ((lDeg % 360) + 360) % 360;
+  const lonDeg = wrappedL > 180 ? wrappedL - 360 : wrappedL;
+  const lon = lonDeg * DEG2RAD;
+  const lat = bDeg * DEG2RAD;
+  const halfLon = lon / 2;
+  const cosLat = Math.cos(lat);
+  const alpha = Math.acos(Math.min(1, Math.max(-1, cosLat * Math.cos(halfLon))));
+  const sincAlpha = alpha === 0 ? 1 : Math.sin(alpha) / alpha;
+
+  const x = (2 * cosLat * Math.sin(halfLon)) / (sincAlpha * Math.PI);
+  const y = Math.sin(lat) / (sincAlpha * Math.PI);
+  return { x, y };
+}
+
+export function unprojectGalacticAitoff(x: number, y: number): { l: number; b: number } | null {
+  if (x * x + 4 * y * y > 1.0001) return null;
+  const X = x * Math.PI;
+  const Y = y * Math.PI;
+  let lon = X;
+  let lat = Y;
+  for (let i = 0; i < 6; i++) {
+    const cosLat = Math.cos(lat);
+    const halfLon = lon / 2;
+    const c = Math.min(1, Math.max(-1, cosLat * Math.cos(halfLon)));
+    const alpha = Math.acos(c);
+    const sinc = alpha === 0 ? 1 : Math.sin(alpha) / alpha;
+    const estX = (2 * cosLat * Math.sin(halfLon)) / sinc;
+    const estY = Math.sin(lat) / sinc;
+    lon += (X - estX) * 0.75;
+    lat += (Y - estY) * 0.75;
+  }
+  const b = lat * RAD2DEG;
+  if (b < -90 || b > 90) return null;
+  const lonDeg = lon * RAD2DEG;
+  if (lonDeg < -180 || lonDeg > 180) return null;
+  const l = ((lonDeg % 360) + 360) % 360;
+  return { l, b };
+}
+
 export function getExposureSeconds(obs: UvitObservation, channel: 'fuv' | 'nuv' | 'vis'): number {
   const key = `${channel}_in_seconds`;
   return Number(obs.l2Time?.[key] ?? 0);
+}
+
+export function getPointRadiusPx(fuvExpSec: number, nuvExpSec: number): number {
+  const total = Math.max(0, fuvExpSec) + Math.max(0, nuvExpSec);
+  if (total <= 1) return 2.2;
+  const logExp = Math.log10(total);
+  return Number(Math.max(2.2, Math.min(6.2, logExp * 1.1)).toFixed(2));
 }
 
 export function filterObservations(
