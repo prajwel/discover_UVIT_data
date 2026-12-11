@@ -7,7 +7,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ExternalLink, Info } from 'lucide-react';
 import { BatchQueueModal } from './components/BatchQueueModal';
 import { FilterBar } from './components/FilterBar';
-import { FilterReferenceModal } from './components/FilterReferenceModal';
 import { Header } from './components/Header';
 import { InspectorDrawer } from './components/InspectorDrawer';
 import { ObservationTable } from './components/ObservationTable';
@@ -57,7 +56,6 @@ export default function App() {
 
   const [selectedObs, setSelectedObs] = useState<UvitObservation | null>(null);
   const [queueModalOpen, setQueueModalOpen] = useState(false);
-  const [filtersModalOpen, setFiltersModalOpen] = useState(false);
 
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>(() => {
     try {
@@ -291,19 +289,15 @@ export default function App() {
     });
   };
 
-  const scrollToCatalog = () => {
-    const el = document.getElementById('catalog');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+  const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div id="top" className="min-h-screen flex flex-col mast-canvas-bg text-[#141E26]">
       <Header
         queueCount={queuedFiles.length}
-        onScrollToCatalog={scrollToCatalog}
-        onOpenFiltersModal={() => setFiltersModalOpen(true)}
+        onScrollToTop={scrollToTop}
         onOpenQueueModal={() => setQueueModalOpen(true)}
       />
 
@@ -533,12 +527,6 @@ export default function App() {
           setQueuedFiles((prev) => prev.filter((f) => f.obsId !== obsId))
         }
         onClearAll={() => setQueuedFiles([])}
-      />
-
-      <FilterReferenceModal
-        open={filtersModalOpen}
-        onClose={() => setFiltersModalOpen(false)}
-        onSelectFilterCode={(code) => handleFilterChange({ ...criteria, filterCode: code })}
       />
     </div>
   );

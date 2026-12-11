@@ -2,15 +2,13 @@ import React from 'react';
 
 interface HeaderProps {
   queueCount: number;
-  onScrollToCatalog: () => void;
-  onOpenFiltersModal: () => void;
+  onScrollToTop: () => void;
   onOpenQueueModal: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   queueCount,
-  onScrollToCatalog,
-  onOpenFiltersModal,
+  onScrollToTop,
   onOpenQueueModal,
 }) => {
   return (
@@ -20,29 +18,12 @@ export const Header: React.FC<HeaderProps> = ({
           href="#top"
           onClick={(e) => {
             e.preventDefault();
-            onScrollToCatalog();
+            onScrollToTop();
           }}
           className="font-display text-2xl font-bold tracking-wide text-[#141E26] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E]"
         >
           UVIT Data Discovery Portal
         </a>
-
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider text-[#2C3E4A]">
-          <button
-            type="button"
-            onClick={onScrollToCatalog}
-            className="whitespace-nowrap shrink-0 py-1.5 border-b-2 border-[#00617E] text-[#00617E] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E]"
-          >
-            Observations
-          </button>
-          <button
-            type="button"
-            onClick={onOpenFiltersModal}
-            className="whitespace-nowrap shrink-0 py-1.5 border-b-2 border-transparent hover:text-[#00617E] hover:border-[#94B6C4] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E]"
-          >
-            Filter Passbands
-          </button>
-        </nav>
 
         <div className="flex items-center shrink-0">
           <button
