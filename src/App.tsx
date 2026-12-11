@@ -10,7 +10,6 @@ import { FilterBar } from './components/FilterBar';
 import { FilterReferenceModal } from './components/FilterReferenceModal';
 import { Header } from './components/Header';
 import { InspectorDrawer } from './components/InspectorDrawer';
-import { MetadataSyncModal } from './components/MetadataSyncModal';
 import { ObservationTable } from './components/ObservationTable';
 import { SkyMap } from './components/SkyMap';
 import {
@@ -59,7 +58,6 @@ export default function App() {
   const [selectedObs, setSelectedObs] = useState<UvitObservation | null>(null);
   const [queueModalOpen, setQueueModalOpen] = useState(false);
   const [filtersModalOpen, setFiltersModalOpen] = useState(false);
-  const [syncModalOpen, setSyncModalOpen] = useState(false);
 
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>(() => {
     try {
@@ -427,13 +425,6 @@ export default function App() {
               >
                 Retry Load
               </button>
-              <button
-                type="button"
-                onClick={() => setSyncModalOpen(true)}
-                className="border border-[#4D6874] bg-white px-4 py-2 text-xs font-semibold text-[#141E26] hover:bg-[#EAF2F6] cursor-pointer"
-              >
-                Load Local uvit.json
-              </button>
             </div>
           </div>
         ) : (
@@ -522,13 +513,6 @@ export default function App() {
             >
               data/uvit/
             </a>
-            <button
-              type="button"
-              onClick={() => setSyncModalOpen(true)}
-              className="text-[#4A6270] hover:text-[#00617E] hover:underline transition-colors cursor-pointer"
-            >
-              Load custom JSON
-            </button>
           </div>
         </div>
       </footer>
@@ -555,17 +539,6 @@ export default function App() {
         open={filtersModalOpen}
         onClose={() => setFiltersModalOpen(false)}
         onSelectFilterCode={(code) => handleFilterChange({ ...criteria, filterCode: code })}
-      />
-
-      <MetadataSyncModal
-        open={syncModalOpen}
-        generatedAt={payload?.generatedAt ?? ''}
-        observationCount={allObservations.length}
-        onClose={() => setSyncModalOpen(false)}
-        onUpdateCatalog={(nextPayload) => {
-          setPayload(nextPayload);
-          setPage(1);
-        }}
       />
     </div>
   );
