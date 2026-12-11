@@ -18,7 +18,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenQueueModal,
 }) => {
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-800/90 bg-[#07090E]/95 backdrop-blur-sm">
+    <header className="sticky top-0 z-30 border-b border-[#B7CCD6] bg-white">
       <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-8 px-4 py-3 sm:px-6">
         <a
           href="#top"
@@ -26,19 +26,19 @@ export const Header: React.FC<HeaderProps> = ({
             e.preventDefault();
             onScrollTo('catalog');
           }}
-          className="text-lg font-bold tracking-tight text-slate-100 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 rounded-sm"
+          className="font-display text-2xl font-bold tracking-wide text-[#141E26] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E]"
         >
           UVIT Archive
         </a>
 
-        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 text-sm font-medium text-slate-300">
+        <nav aria-label="Primary navigation" className="hidden md:flex items-center gap-6 text-xs font-semibold uppercase tracking-wider text-[#2C3E4A]">
           <button
             type="button"
             onClick={() => onScrollTo('catalog')}
-            className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+            className={`whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E] ${
               activeSection === 'catalog'
-                ? 'border-cyan-400 text-slate-100'
-                : 'border-transparent hover:text-slate-100 hover:border-slate-700'
+                ? 'border-[#00617E] text-[#00617E]'
+                : 'border-transparent hover:text-[#00617E] hover:border-[#94B6C4]'
             }`}
           >
             Observations
@@ -46,10 +46,10 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => onScrollTo('skymap')}
-            className={`whitespace-nowrap shrink-0 py-1 border-b-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400 ${
+            className={`whitespace-nowrap shrink-0 py-1.5 border-b-2 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E] ${
               activeSection === 'skymap'
-                ? 'border-cyan-400 text-slate-100'
-                : 'border-transparent hover:text-slate-100 hover:border-slate-700'
+                ? 'border-[#00617E] text-[#00617E]'
+                : 'border-transparent hover:text-[#00617E] hover:border-[#94B6C4]'
             }`}
           >
             Sky Coverage
@@ -57,14 +57,14 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenFiltersModal}
-            className="whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:text-slate-100 hover:border-slate-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            className="whitespace-nowrap shrink-0 py-1.5 border-b-2 border-transparent hover:text-[#00617E] hover:border-[#94B6C4] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E]"
           >
             Filter Passbands
           </button>
           <button
             type="button"
             onClick={onOpenSyncModal}
-            className="whitespace-nowrap shrink-0 py-1 border-b-2 border-transparent hover:text-slate-100 hover:border-slate-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400"
+            className="whitespace-nowrap shrink-0 py-1.5 border-b-2 border-transparent hover:text-[#00617E] hover:border-[#94B6C4] transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E]"
           >
             Sync &amp; Host
           </button>
@@ -74,7 +74,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={onOpenQueueModal}
-            className="inline-flex items-center justify-center rounded-md bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 transition-colors hover:bg-cyan-400 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 tabular-nums"
+            className="inline-flex items-center justify-center bg-[#A75000] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white transition-colors hover:bg-[#8C4300] whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#00617E] tabular-nums"
           >
             Download Queue ({queueCount})
           </button>

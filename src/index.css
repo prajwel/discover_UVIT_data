@@ -2,15 +2,20 @@
 
 @layer base {
   :root {
-    --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-sans: 'Overpass', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-display: 'Oswald', 'Overpass', sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: #07090e;
-    color: #f1f5f9;
-    color-scheme: dark;
+    background-color: #f2f7fa;
+    color: #141e26;
+    color-scheme: light;
+  }
+
+  h1, h2, .font-display {
+    font-family: var(--font-display);
   }
 
   code, pre, .font-mono {
@@ -23,21 +28,26 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Subtle custom scrollbars for dense data tables */
+.mast-canvas-bg {
+  background-color: #f2f7fa;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 15% 15%, rgba(168, 208, 224, 0.28), transparent 65%),
+    radial-gradient(ellipse 70% 45% at 85% 25%, rgba(214, 233, 242, 0.45), transparent 60%);
+}
+
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #07090e;
+  background: #eaf1f5;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 4px;
+  background: #9bb4c0;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #334155;
+  background: #00617e;
 }

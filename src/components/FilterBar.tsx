@@ -103,10 +103,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
   return (
     <aside
       aria-label="Catalog search and filter controls"
-      className="w-full lg:w-[292px] shrink-0 border border-slate-800 bg-[#0D1119] rounded-lg p-4 space-y-5 self-start"
+      className="w-full lg:w-[296px] shrink-0 border border-[#9BB4C0] bg-white p-4 space-y-5 self-start"
     >
-      <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-        <h2 className="text-sm font-semibold text-slate-100">Query Parameters</h2>
+      <div className="flex items-center justify-between border-b border-[#D1E0E7] pb-3">
+        <h2 className="font-display text-base font-semibold tracking-wide text-[#141E26]">
+          Search Parameters
+        </h2>
         <div className="flex items-center gap-3">
           {hasActiveFilters && (
             <button
@@ -118,17 +120,17 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 setConeError(null);
                 onReset();
               }}
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-cyan-400 hover:text-cyan-300 cursor-pointer whitespace-nowrap"
+              className="inline-flex items-center gap-1 text-xs font-semibold uppercase tracking-wider text-[#00617E] hover:text-[#00455A] cursor-pointer whitespace-nowrap"
             >
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-              Reset All
+              Clear Form
             </button>
           )}
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
             aria-expanded={mobileOpen}
-            className="lg:hidden text-xs font-medium text-slate-300 hover:text-slate-100 cursor-pointer"
+            className="lg:hidden text-xs font-semibold text-[#00617E] hover:text-[#00455A] cursor-pointer"
           >
             {mobileOpen ? 'Hide' : 'Show'}
           </button>
@@ -138,13 +140,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       <div className={`${mobileOpen ? 'block' : 'hidden lg:block'} space-y-5`}>
         {/* Target Name Resolution & Search */}
         <form onSubmit={handleResolveSubmit} className="space-y-2">
-          <label htmlFor="uvit-search-input" className="block text-xs font-medium text-slate-300">
-            Target Name, Observation ID, or Proposal
+          <label htmlFor="uvit-search-input" className="block text-xs font-semibold text-[#00617E]">
+            Object(s) / Observation ID
           </label>
           <div className="flex items-center gap-1.5">
             <div className="relative flex-1 min-w-0">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400"
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#546E7A]"
                 aria-hidden="true"
               />
               <input
@@ -153,38 +155,38 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 value={criteria.query}
                 onChange={(e) => onChange({ ...criteria, query: e.target.value })}
                 placeholder="Andromeda, M87, NGC 188"
-                className="w-full rounded-md border border-slate-700 bg-[#07090E] pl-8 pr-2.5 py-2 text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none focus:ring-1 focus:ring-cyan-500"
+                className="w-full border border-[#4D6874] bg-white pl-8 pr-2.5 py-2 text-xs text-[#141E26] placeholder:text-[#6B828E] focus:border-[#00617E] focus:outline-none focus:ring-1 focus:ring-[#00617E]"
               />
             </div>
             <button
               type="submit"
               disabled={resolvingTarget || !criteria.query.trim()}
               title="Resolve astronomical target name to J2000 coordinates via SIMBAD/NED"
-              className="inline-flex items-center gap-1 rounded-md border border-cyan-500/50 bg-cyan-500/15 px-2.5 py-2 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/25 disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center gap-1 bg-[#00617E] px-3 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#004A61] disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
               {resolvingTarget ? 'Resolving…' : 'Resolve'}
             </button>
           </div>
-          <p className="text-[11px] text-slate-400">
-            Type to filter locally, or press Enter / Resolve for SIMBAD/NED sky coordinates.
+          <p className="text-[11px] text-[#4A6270]">
+            Type to filter locally, or press Enter / Resolve for SIMBAD/NED coordinates.
           </p>
 
           {resolvedTarget && (
-            <div className="rounded border border-cyan-500/30 bg-cyan-500/10 px-2.5 py-2 text-[11px] text-slate-200 space-y-0.5">
+            <div className="border border-[#8CB9CB] bg-[#CFE5EE] px-2.5 py-2 text-[11px] text-[#141E26] space-y-0.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-semibold text-cyan-300 truncate">
+                <span className="font-bold text-[#004A61] truncate">
                   {resolvedTarget.canonicalName}
                 </span>
                 <button
                   type="button"
                   onClick={clearCone}
-                  className="text-slate-400 hover:text-slate-100 cursor-pointer shrink-0"
+                  className="font-semibold text-[#00617E] hover:underline cursor-pointer shrink-0"
                 >
                   Clear
                 </button>
               </div>
-              <div className="font-mono text-slate-300 tabular-nums">
+              <div className="font-mono text-[#233844] tabular-nums">
                 {resolvedTarget.ra.toFixed(4)}°, {resolvedTarget.dec >= 0 ? '+' : ''}
                 {resolvedTarget.dec.toFixed(4)}° · {resolvedTarget.resolver}
                 {resolvedTarget.objectType ? ` · ${resolvedTarget.objectType}` : ''}
@@ -193,21 +195,21 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           )}
 
           {resolveError && (
-            <p role="status" className="text-[11px] text-amber-400">
+            <p role="status" className="text-[11px] font-medium text-[#A75000]">
               {resolveError}
             </p>
           )}
         </form>
 
         {/* Cone Search */}
-        <form onSubmit={applyConeSearch} className="space-y-2.5 border-t border-slate-800 pt-4">
+        <form onSubmit={applyConeSearch} className="space-y-2.5 border-t border-[#D1E0E7] pt-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-300">Cone Search (J2000)</span>
+            <span className="text-xs font-semibold text-[#00617E]">Cone Search (J2000)</span>
             {criteria.cone && (
               <button
                 type="button"
                 onClick={clearCone}
-                className="text-xs text-slate-400 hover:text-slate-200 cursor-pointer"
+                className="text-xs font-medium text-[#4A6270] hover:text-[#141E26] cursor-pointer"
               >
                 Clear cone
               </button>
@@ -215,8 +217,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label htmlFor="cone-ra" className="block text-[11px] text-slate-400 mb-1">
-                RA (deg or HMS)
+              <label htmlFor="cone-ra" className="block text-[11px] font-medium text-[#4A6270] mb-1">
+                RA (deg / HMS)
               </label>
               <input
                 id="cone-ra"
@@ -224,12 +226,12 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 value={raText}
                 onChange={(e) => setRaText(e.target.value)}
                 placeholder="223.07 or 14:52:16"
-                className="w-full rounded-md border border-slate-700 bg-[#07090E] px-2.5 py-1.5 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+                className="w-full border border-[#4D6874] bg-white px-2.5 py-1.5 font-mono text-xs text-[#141E26] placeholder:text-[#6B828E] focus:border-[#00617E] focus:outline-none"
               />
             </div>
             <div>
-              <label htmlFor="cone-dec" className="block text-[11px] text-slate-400 mb-1">
-                Dec (deg or DMS)
+              <label htmlFor="cone-dec" className="block text-[11px] font-medium text-[#4A6270] mb-1">
+                Dec (deg / DMS)
               </label>
               <input
                 id="cone-dec"
@@ -237,13 +239,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 value={decText}
                 onChange={(e) => setDecText(e.target.value)}
                 placeholder="+39.20 or +39:12:12"
-                className="w-full rounded-md border border-slate-700 bg-[#07090E] px-2.5 py-1.5 font-mono text-xs text-slate-100 placeholder:text-slate-500 focus:border-cyan-500 focus:outline-none"
+                className="w-full border border-[#4D6874] bg-white px-2.5 py-1.5 font-mono text-xs text-[#141E26] placeholder:text-[#6B828E] focus:border-[#00617E] focus:outline-none"
               />
             </div>
           </div>
           <div className="flex items-end gap-2">
             <div className="flex-1">
-              <label htmlFor="cone-radius" className="block text-[11px] text-slate-400 mb-1">
+              <label htmlFor="cone-radius" className="block text-[11px] font-medium text-[#4A6270] mb-1">
                 Radius (arcmin)
               </label>
               <input
@@ -254,27 +256,27 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 step="any"
                 value={radiusText}
                 onChange={(e) => setRadiusText(e.target.value)}
-                className="w-full rounded-md border border-slate-700 bg-[#07090E] px-2.5 py-1.5 font-mono text-xs text-slate-100 focus:border-cyan-500 focus:outline-none"
+                className="w-full border border-[#4D6874] bg-white px-2.5 py-1.5 font-mono text-xs text-[#141E26] focus:border-[#00617E] focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              className="rounded-md border border-cyan-500/50 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/25 transition-colors cursor-pointer whitespace-nowrap"
+              className="bg-[#00617E] px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#004A61] transition-colors cursor-pointer whitespace-nowrap"
             >
               Apply Cone
             </button>
           </div>
           {coneError && (
-            <p role="alert" className="text-xs text-rose-400">
+            <p role="alert" className="text-xs font-medium text-rose-700">
               {coneError}
             </p>
           )}
         </form>
 
         {/* Channel Toggles */}
-        <div className="space-y-2 border-t border-slate-800 pt-4">
-          <span className="block text-xs font-medium text-slate-300">Required Channels</span>
-          <div className="grid grid-cols-3 gap-1.5 rounded-md border border-slate-800 bg-[#07090E] p-1">
+        <div className="space-y-2 border-t border-[#D1E0E7] pt-4">
+          <span className="block text-xs font-semibold text-[#00617E]">Channels</span>
+          <div className="grid grid-cols-3 border border-[#4D6874] divide-x divide-[#4D6874] bg-white">
             {(['FUV', 'NUV', 'VIS'] as const).map((ch) => {
               const active = criteria.channels.includes(ch);
               return (
@@ -283,10 +285,10 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                   type="button"
                   aria-pressed={active}
                   onClick={() => toggleChannel(ch)}
-                  className={`rounded px-2 py-1.5 font-mono text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
+                  className={`px-2 py-1.5 font-mono text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap ${
                     active
-                      ? 'bg-cyan-500 text-slate-950 font-semibold'
-                      : 'text-slate-300 hover:bg-slate-800/70'
+                      ? 'bg-[#CFE5EE] text-[#004A61]'
+                      : 'text-[#2C3E4A] hover:bg-[#F2F7FA]'
                   }`}
                 >
                   {ch}
@@ -297,15 +299,15 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         </div>
 
         {/* Filter Wheel Code */}
-        <div className="space-y-1.5 border-t border-slate-800 pt-4">
-          <label htmlFor="uvit-filter-select" className="block text-xs font-medium text-slate-300">
-            UVIT Filter Passband
+        <div className="space-y-1.5 border-t border-[#D1E0E7] pt-4">
+          <label htmlFor="uvit-filter-select" className="block text-xs font-semibold text-[#00617E]">
+            Optical Element=
           </label>
           <select
             id="uvit-filter-select"
             value={criteria.filterCode}
             onChange={(e) => onChange({ ...criteria, filterCode: e.target.value })}
-            className="w-full rounded-md border border-slate-700 bg-[#07090E] px-2.5 py-2 text-xs text-slate-100 focus:border-cyan-500 focus:outline-none"
+            className="w-full border border-[#4D6874] bg-white px-2.5 py-2 text-xs text-[#141E26] focus:border-[#00617E] focus:outline-none"
           >
             <option value="ALL">All Filter Passbands</option>
             {UVIT_FILTER_SPECS.map((spec) => (
@@ -317,15 +319,15 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         </div>
 
         {/* Observation Year */}
-        <div className="space-y-1.5 border-t border-slate-800 pt-4">
-          <label htmlFor="uvit-year-select" className="block text-xs font-medium text-slate-300">
-            Observation Year
+        <div className="space-y-1.5 border-t border-[#D1E0E7] pt-4">
+          <label htmlFor="uvit-year-select" className="block text-xs font-semibold text-[#00617E]">
+            Observation Year=
           </label>
           <select
             id="uvit-year-select"
             value={criteria.year}
             onChange={(e) => onChange({ ...criteria, year: e.target.value })}
-            className="w-full rounded-md border border-slate-700 bg-[#07090E] px-2.5 py-2 font-mono text-xs text-slate-100 focus:border-cyan-500 focus:outline-none"
+            className="w-full border border-[#4D6874] bg-white px-2.5 py-2 font-mono text-xs text-[#141E26] focus:border-[#00617E] focus:outline-none"
           >
             <option value="ALL">All Years (2016–2026)</option>
             {years.map((yr) => (

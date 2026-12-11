@@ -69,7 +69,7 @@ export default function App() {
         if (Array.isArray(parsed)) return parsed;
       }
     } catch {
-      // ignore storage errors
+      // ignore
     }
     return [];
   });
@@ -78,7 +78,7 @@ export default function App() {
     try {
       localStorage.setItem(QUEUE_STORAGE_KEY, JSON.stringify(queuedFiles));
     } catch {
-      // ignore storage errors
+      // ignore
     }
   }, [queuedFiles]);
 
@@ -302,7 +302,7 @@ export default function App() {
   };
 
   return (
-    <div id="top" className="min-h-screen flex flex-col bg-[#07090E] text-slate-100">
+    <div id="top" className="min-h-screen flex flex-col mast-canvas-bg text-[#141E26]">
       <Header
         activeSection={activeSection}
         queueCount={queuedFiles.length}
@@ -316,48 +316,53 @@ export default function App() {
         {/* Intro + 4-Cell Telemetry Strip */}
         <section className="space-y-4">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div className="space-y-1 max-w-2xl">
-              <h1 className="text-2xl sm:text-3xl font-bold text-slate-100 [text-wrap:balance]">
-                AstroSat UVIT Level 2 Science Archive
-              </h1>
-              <p className="text-sm text-slate-400">
-                Resolve astronomical target names via SIMBAD/NED, search J2000 sky coordinates, filter by UVIT passband, and download Level 2 products directly from ISSDC.
+            <div className="space-y-1.5 max-w-2xl">
+              <div className="flex flex-wrap items-center gap-2.5">
+                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#141E26] [text-wrap:balance]">
+                  Search UVIT for
+                </h1>
+                <span className="inline-block bg-[#00617E] px-3 py-1 font-display text-lg sm:text-xl font-semibold tracking-wide text-white">
+                  AstroSat - Ultraviolet Imaging Telescope (Level 2)
+                </span>
+              </div>
+              <p className="text-sm text-[#2C3E4A]">
+                Resolve astronomical target names via SIMBAD/NED, search J2000 sky coordinates, filter by optical passband, and download Level 2 products directly from ISSDC.
               </p>
             </div>
-            <div className="text-xs text-slate-400 font-mono tabular-nums">
+            <div className="text-xs text-[#4A6270] font-mono tabular-nums">
               Metadata index: {payload?.generatedAt ? payload.generatedAt.slice(0, 10) : '—'}
             </div>
           </div>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-            <div className="rounded-lg border border-slate-800 bg-[#0D1119] px-4 py-3">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">Observations</div>
-              <div className="mt-1 flex items-baseline gap-1.5 font-mono text-2xl font-semibold text-slate-100 tabular-nums">
+            <div className="border border-[#9BB4C0] bg-white px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#00617E]">Observations</div>
+              <div className="mt-1 flex items-baseline gap-1.5 font-mono text-2xl font-semibold text-[#141E26] tabular-nums">
                 <span>{archiveStats.totalObs.toLocaleString('en-US')}</span>
-                <span className="text-xs font-normal text-slate-400">OBS</span>
+                <span className="text-xs font-normal text-[#4A6270]">OBS</span>
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#0D1119] px-4 py-3">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">Unique Targets</div>
-              <div className="mt-1 flex items-baseline gap-1.5 font-mono text-2xl font-semibold text-slate-100 tabular-nums">
+            <div className="border border-[#9BB4C0] bg-white px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#00617E]">Unique Targets</div>
+              <div className="mt-1 flex items-baseline gap-1.5 font-mono text-2xl font-semibold text-[#141E26] tabular-nums">
                 <span>{archiveStats.uniqueTargets.toLocaleString('en-US')}</span>
-                <span className="text-xs font-normal text-slate-400">SOURCES</span>
+                <span className="text-xs font-normal text-[#4A6270]">SOURCES</span>
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#0D1119] px-4 py-3">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">Matched Subset</div>
-              <div className="mt-1 flex items-baseline gap-1.5 font-mono text-2xl font-semibold text-cyan-300 tabular-nums">
+            <div className="border border-[#9BB4C0] bg-white px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#00617E]">Matched Subset</div>
+              <div className="mt-1 flex items-baseline gap-1.5 font-mono text-2xl font-semibold text-[#A75000] tabular-nums">
                 <span>{filteredItems.length.toLocaleString('en-US')}</span>
-                <span className="text-xs font-normal text-slate-400">
+                <span className="text-xs font-normal text-[#4A6270]">
                   ({formatBytes(filteredBytes)})
                 </span>
               </div>
             </div>
-            <div className="rounded-lg border border-slate-800 bg-[#0D1119] px-4 py-3">
-              <div className="text-[11px] uppercase tracking-wider text-slate-400">Total Archive Volume</div>
-              <div className="mt-1 flex items-baseline gap-1.5 font-mono text-2xl font-semibold text-slate-100 tabular-nums">
+            <div className="border border-[#9BB4C0] bg-white px-4 py-3">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-[#00617E]">Total Archive Volume</div>
+              <div className="mt-1 flex items-baseline gap-1.5 font-mono text-2xl font-semibold text-[#141E26] tabular-nums">
                 <span>{formatBytes(archiveStats.totalBytes)}</span>
-                <span className="text-xs font-normal text-slate-400">LEVEL 2</span>
+                <span className="text-xs font-normal text-[#4A6270]">LEVEL 2</span>
               </div>
             </div>
           </div>
@@ -365,26 +370,26 @@ export default function App() {
 
         {/* Loading / Error / Main Workspace */}
         {loading ? (
-          <div className="rounded-lg border border-slate-800 bg-[#0D1119] p-12 text-center space-y-2">
-            <div className="text-sm font-medium text-slate-200">Loading UVIT Level 2 catalog…</div>
-            <div className="font-mono text-xs text-slate-400">Reading static ISSDC metadata index</div>
+          <div className="border border-[#9BB4C0] bg-white p-12 text-center space-y-2">
+            <div className="text-sm font-semibold text-[#141E26]">Loading UVIT Level 2 catalog…</div>
+            <div className="font-mono text-xs text-[#4A6270]">Reading static ISSDC metadata index</div>
           </div>
         ) : loadError ? (
-          <div role="alert" className="rounded-lg border border-rose-900/60 bg-[#0D1119] p-8 text-center space-y-3">
-            <p className="text-sm font-semibold text-rose-300">Failed to load UVIT archive index</p>
-            <p className="text-xs text-slate-400">{loadError}</p>
+          <div role="alert" className="border border-rose-700/50 bg-white p-8 text-center space-y-3">
+            <p className="text-sm font-semibold text-rose-800">Failed to load UVIT archive index</p>
+            <p className="text-xs text-[#4A6270]">{loadError}</p>
             <div className="flex items-center justify-center gap-3">
               <button
                 type="button"
                 onClick={() => void loadCatalog()}
-                className="rounded-md bg-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:bg-cyan-400 cursor-pointer"
+                className="bg-[#00617E] px-4 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#004A61] cursor-pointer"
               >
                 Retry Load
               </button>
               <button
                 type="button"
                 onClick={() => setSyncModalOpen(true)}
-                className="rounded-md border border-slate-700 px-4 py-2 text-xs font-medium text-slate-200 hover:border-slate-500 cursor-pointer"
+                className="border border-[#4D6874] bg-white px-4 py-2 text-xs font-semibold text-[#141E26] hover:bg-[#EAF2F6] cursor-pointer"
               >
                 Load Local uvit.json
               </button>
@@ -446,7 +451,7 @@ export default function App() {
         )}
       </main>
 
-      <footer className="border-t border-slate-800/80 bg-[#07090E] py-5 px-4 sm:px-6 text-xs text-slate-400">
+      <footer className="border-t border-[#B7CCD6] bg-white py-5 px-4 sm:px-6 text-xs text-[#4A6270]">
         <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-4">
           <div>
             Level 2 data sourced from Indian Space Science Data Centre (ISSDC) AstroSat UVIT archive; target resolution via CDS Sesame (SIMBAD/NED).
@@ -456,7 +461,7 @@ export default function App() {
               href={ISSDC_METADATA_URL}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-cyan-300 transition-colors"
+              className="text-[#00617E] hover:underline transition-colors"
             >
               uvit.json
             </a>
@@ -464,7 +469,7 @@ export default function App() {
               href={ISSDC_DATA_BASE}
               target="_blank"
               rel="noopener noreferrer"
-              className="hover:text-cyan-300 transition-colors"
+              className="text-[#00617E] hover:underline transition-colors"
             >
               data/uvit/
             </a>

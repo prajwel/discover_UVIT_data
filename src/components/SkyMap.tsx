@@ -20,8 +20,8 @@ interface SkyMapProps {
 
 interface ProjectedPoint {
   obs: UvitObservation;
-  nx: number; // -1..1
-  ny: number; // -0.5..0.5
+  nx: number;
+  ny: number;
 }
 
 export const SkyMap: React.FC<SkyMapProps> = ({
@@ -70,7 +70,6 @@ export const SkyMap: React.FC<SkyMapProps> = ({
     const padY = 20;
     const drawW = width - padX * 2;
     const drawH = height - padY * 2;
-    // Keep 2:1 Aitoff aspect ratio inside available box
     const aspectW = Math.min(drawW, drawH * 2);
     const aspectH = aspectW / 2;
     const cx = width / 2;
@@ -114,19 +113,18 @@ export const SkyMap: React.FC<SkyMapProps> = ({
 
     const { cx, cy, rx, ry } = toPixel(0, 0, width, height);
 
-    // Outer Aitoff boundary
     ctx.save();
     ctx.beginPath();
     ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
-    ctx.fillStyle = '#0A0E16';
+    ctx.fillStyle = '#F7FBFD';
     ctx.fill();
-    ctx.strokeStyle = '#1E293B';
+    ctx.strokeStyle = '#648594';
     ctx.lineWidth = 1.2;
     ctx.stroke();
     ctx.clip();
 
-    // Dec parallels (-60, -30, 0, 30, 60)
-    ctx.strokeStyle = 'rgba(148, 163, 184, 0.14)';
+    // Dec parallels
+    ctx.strokeStyle = 'rgba(0, 97, 126, 0.14)';
     ctx.lineWidth = 1;
     for (const dec of [-60, -30, 0, 30, 60]) {
       ctx.beginPath();
@@ -138,7 +136,7 @@ export const SkyMap: React.FC<SkyMapProps> = ({
       }
       if (dec === 0) {
         ctx.save();
-        ctx.strokeStyle = 'rgba(148, 163, 184, 0.25)';
+        ctx.strokeStyle = 'rgba(0, 97, 126, 0.28)';
         ctx.stroke();
         ctx.restore();
       } else {
@@ -146,7 +144,7 @@ export const SkyMap: React.FC<SkyMapProps> = ({
       }
     }
 
-    // RA meridians (every 60 deg = 4h)
+    // RA meridians
     for (let ra = 0; ra <= 360; ra += 60) {
       ctx.beginPath();
       for (let dec = -88; dec <= 88; dec += 4) {
@@ -158,7 +156,7 @@ export const SkyMap: React.FC<SkyMapProps> = ({
       ctx.stroke();
     }
 
-    // Cone search circle visualization if active
+    // Cone search circle
     if (cone) {
       const rDeg = Math.max(1.5, cone.radiusArcmin / 60);
       const center = projectAitoff(cone.ra, cone.dec);
@@ -166,21 +164,21 @@ export const SkyMap: React.FC<SkyMapProps> = ({
       const edgeRa = (cone.ra + rDeg / Math.max(0.2, Math.cos((cone.dec * Math.PI) / 180))) % 360;
       const edge = projectAitoff(edgeRa, cone.dec);
       const ePt = toPixel(edge.x, edge.y, width, height);
-      const radPx = Math.max(8, Math.hypot(ePt.px - cPt.px, ePt.py - cPt.py));
+      const radPx = Math.max(9, Math.hypot(ePt.px - cPt.px, ePt.py - cPt.py));
       ctx.beginPath();
       ctx.arc(cPt.px, cPt.py, radPx, 0, Math.PI * 2);
-      ctx.fillStyle = 'rgba(6, 182, 212, 0.10)';
+      ctx.fillStyle = 'rgba(167, 80, 0, 0.10)';
       ctx.fill();
-      ctx.strokeStyle = 'rgba(34, 211, 238, 0.75)';
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = '#A75000';
+      ctx.lineWidth = 1.4;
       ctx.setLineDash([4, 3]);
       ctx.stroke();
       ctx.setLineDash([]);
     }
 
-    // Unfiltered dimmed points
+    // Unfiltered archive points
     if (showUnfiltered) {
-      ctx.fillStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.fillStyle = 'rgba(100, 133, 148, 0.30)';
       for (const pt of projected) {
         if (filteredIds.has(pt.obs.id)) continue;
         const { px, py } = toPixel(pt.nx, pt.ny, width, height);
@@ -197,23 +195,23 @@ export const SkyMap: React.FC<SkyMapProps> = ({
 
       ctx.beginPath();
       ctx.arc(px, py, isSelected ? 4.5 : isQueued ? 3.2 : 2.3, 0, Math.PI * 2);
-      ctx.fillStyle = isSelected ? '#F8FAFC' : isQueued ? '#F59E0B' : '#22D3EE';
+      ctx.fillStyle = isSelected ? '#141E26' : isQueued ? '#A75000' : '#00617E';
       ctx.fill();
 
       if (isSelected) {
         ctx.beginPath();
         ctx.arc(px, py, 8.5, 0, Math.PI * 2);
-        ctx.strokeStyle = '#22D3EE';
-        ctx.lineWidth = 1.5;
+        ctx.strokeStyle = '#A75000';
+        ctx.lineWidth = 1.6;
         ctx.stroke();
       }
     }
 
     ctx.restore();
 
-    // RA Hour Labels along equator
+    // RA Hour Labels
     ctx.font = '10px "JetBrains Mono", monospace';
-    ctx.fillStyle = '#94A3B8';
+    ctx.fillStyle = '#4A6270';
     ctx.textAlign = 'center';
     for (const [ra, label] of [
       [300, '20h'],
@@ -227,7 +225,7 @@ export const SkyMap: React.FC<SkyMapProps> = ({
       ctx.fillText(label, pt.px, pt.py - 5);
     }
 
-    // Dec labels along center meridian
+    // Dec labels
     ctx.textAlign = 'left';
     for (const [dec, label] of [
       [60, '+60°'],
@@ -252,7 +250,6 @@ export const SkyMap: React.FC<SkyMapProps> = ({
     const sky = unprojectAitoff(nx, ny);
     setHoverCoord(sky);
 
-    // Nearest visible point within 10px
     let best: { obs: UvitObservation; px: number; py: number; dist: number } | null = null;
     for (const pt of projected) {
       if (!filteredIds.has(pt.obs.id) && !showUnfiltered) continue;
@@ -287,36 +284,36 @@ export const SkyMap: React.FC<SkyMapProps> = ({
     <section
       id="skymap"
       aria-label="All-sky celestial coverage map"
-      className="border border-slate-800 bg-[#0D1119] rounded-lg overflow-hidden"
+      className="border border-[#9BB4C0] bg-white overflow-hidden"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 px-4 py-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#D1E0E7] bg-[#F7FBFD] px-4 py-2.5">
         <div className="flex items-center gap-4 min-w-0">
-          <h2 className="text-sm font-semibold text-slate-100 whitespace-nowrap">
+          <h2 className="font-display text-base font-semibold tracking-wide text-[#141E26] whitespace-nowrap">
             All-Sky Pointing Coverage (J2000 Aitoff)
           </h2>
-          <div className="hidden sm:flex items-center gap-3 text-xs text-slate-400">
+          <div className="hidden sm:flex items-center gap-3 text-xs text-[#3D5563]">
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2 w-2 rounded-[1px] bg-cyan-400" aria-hidden="true" />
+              <span className="inline-block h-2 w-2 bg-[#00617E]" aria-hidden="true" />
               Filtered ({filteredIds.size})
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2 w-2 rounded-[1px] bg-amber-400" aria-hidden="true" />
+              <span className="inline-block h-2 w-2 bg-[#A75000]" aria-hidden="true" />
               Queued
             </span>
             <span className="inline-flex items-center gap-1.5">
-              <span className="inline-block h-2 w-2 rounded-[1px] bg-slate-500/60" aria-hidden="true" />
+              <span className="inline-block h-2 w-2 bg-[#648594]/50" aria-hidden="true" />
               Archive ({allObservations.length})
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
-          <div className="inline-flex rounded-md border border-slate-800 bg-[#07090E] p-0.5 text-xs">
+          <div className="inline-flex border border-[#4D6874] bg-white text-xs divide-x divide-[#4D6874]">
             <button
               type="button"
               onClick={() => setClickMode('inspect')}
-              className={`px-2.5 py-1 rounded transition-colors cursor-pointer whitespace-nowrap ${
-                clickMode === 'inspect' ? 'bg-slate-800 text-cyan-300 font-medium' : 'text-slate-400 hover:text-slate-200'
+              className={`px-2.5 py-1 transition-colors cursor-pointer whitespace-nowrap ${
+                clickMode === 'inspect' ? 'bg-[#CFE5EE] text-[#004A61] font-semibold' : 'text-[#3D5563] hover:bg-[#F2F7FA]'
               }`}
             >
               Click: Inspect
@@ -324,8 +321,8 @@ export const SkyMap: React.FC<SkyMapProps> = ({
             <button
               type="button"
               onClick={() => setClickMode('cone')}
-              className={`px-2.5 py-1 rounded transition-colors cursor-pointer whitespace-nowrap ${
-                clickMode === 'cone' ? 'bg-slate-800 text-cyan-300 font-medium' : 'text-slate-400 hover:text-slate-200'
+              className={`px-2.5 py-1 transition-colors cursor-pointer whitespace-nowrap ${
+                clickMode === 'cone' ? 'bg-[#CFE5EE] text-[#004A61] font-semibold' : 'text-[#3D5563] hover:bg-[#F2F7FA]'
               }`}
             >
               Click: Cone Center
@@ -335,10 +332,10 @@ export const SkyMap: React.FC<SkyMapProps> = ({
             type="button"
             onClick={() => setShowUnfiltered((v) => !v)}
             aria-pressed={showUnfiltered}
-            className={`px-2.5 py-1 rounded-md border text-xs transition-colors cursor-pointer whitespace-nowrap ${
+            className={`px-2.5 py-1 border text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
               showUnfiltered
-                ? 'border-slate-700 bg-slate-800/80 text-slate-200'
-                : 'border-slate-800 bg-[#07090E] text-slate-400 hover:text-slate-200'
+                ? 'border-[#00617E] bg-[#00617E] text-white'
+                : 'border-[#4D6874] bg-white text-[#3D5563] hover:bg-[#F2F7FA]'
             }`}
           >
             Background Sky
@@ -346,7 +343,7 @@ export const SkyMap: React.FC<SkyMapProps> = ({
         </div>
       </div>
 
-      <div ref={containerRef} className="relative w-full bg-[#07090E]">
+      <div ref={containerRef} className="relative w-full bg-white">
         <canvas
           ref={canvasRef}
           data-testid="sky-map-canvas"
@@ -360,8 +357,7 @@ export const SkyMap: React.FC<SkyMapProps> = ({
           onClick={handleClick}
         />
 
-        {/* Live celestial coordinate readout */}
-        <div className="pointer-events-none absolute bottom-2 left-3 rounded border border-slate-800/90 bg-[#07090E]/90 px-2.5 py-1 font-mono text-[11px] text-slate-300 tabular-nums">
+        <div className="pointer-events-none absolute bottom-2 left-3 border border-[#9BB4C0] bg-white/95 px-2.5 py-1 font-mono text-[11px] text-[#233844] tabular-nums">
           {hoverCoord ? (
             <span>
               RA {hoverCoord.ra.toFixed(3)}° ({formatRaHms(hoverCoord.ra)}) · Dec{' '}
@@ -369,7 +365,7 @@ export const SkyMap: React.FC<SkyMapProps> = ({
               {hoverCoord.dec.toFixed(3)}° ({formatDecDms(hoverCoord.dec)})
             </span>
           ) : (
-            <span className="text-slate-400">
+            <span className="text-[#4A6270]">
               {clickMode === 'cone'
                 ? 'Click anywhere on sky to center cone search'
                 : 'Hover sky for J2000 coordinates · Click target to inspect'}
@@ -377,18 +373,17 @@ export const SkyMap: React.FC<SkyMapProps> = ({
           )}
         </div>
 
-        {/* Target hover tooltip */}
         {hoveredObs && (
           <div
-            className="pointer-events-none absolute z-10 max-w-xs rounded border border-slate-700 bg-[#0D1119]/95 px-2.5 py-1.5 text-xs shadow-lg"
+            className="pointer-events-none absolute z-10 max-w-xs border border-[#00617E] bg-white px-2.5 py-1.5 text-xs shadow-md"
             style={{
               left: `${Math.min(canvasSize.width - 210, Math.max(8, hoveredObs.px + 12))}px`,
               top: `${Math.max(8, hoveredObs.py - 48)}px`,
             }}
           >
-            <div className="font-semibold text-slate-100 truncate">{hoveredObs.obs.src}</div>
-            <div className="font-mono text-[11px] text-cyan-300 tabular-nums">{hoveredObs.obs.id}</div>
-            <div className="font-mono text-[11px] text-slate-400 tabular-nums">
+            <div className="font-semibold text-[#141E26] truncate">{hoveredObs.obs.src}</div>
+            <div className="font-mono text-[11px] text-[#00617E] tabular-nums">{hoveredObs.obs.id}</div>
+            <div className="font-mono text-[11px] text-[#4A6270] tabular-nums">
               {hoveredObs.obs.ra.toFixed(3)}°, {hoveredObs.obs.dec >= 0 ? '+' : ''}
               {hoveredObs.obs.dec.toFixed(3)}° · {hoveredObs.obs.ch}
             </div>
