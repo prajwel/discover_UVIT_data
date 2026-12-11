@@ -36,7 +36,7 @@ jobs:
           if [ -f package-lock.json ]; then
             npm ci
           else
-            npm install
+            npm install --legacy-peer-deps
           fi
       - name: Fetch latest ISSDC uvit.json
         run: |
