@@ -133,13 +133,13 @@ export const InspectorDrawer: React.FC<InspectorDrawerProps> = ({
         {modeEntries.length > 0 && (
           <div className="space-y-2">
             <h3 className="text-xs font-semibold uppercase tracking-wider text-[#00617E]">
-              Filter &amp; Window Mode Telemetry (Level 2)
+              Mode-wise details
             </h3>
             <div className="overflow-x-auto border border-[#B7CCD6]">
               <table className="w-full text-left font-mono text-xs tabular-nums">
                 <thead className="border-b border-[#B7CCD6] bg-[#EBF3F7] text-[#233844]">
                   <tr>
-                    <th className="px-3 py-2 font-semibold">Mode / Filter</th>
+                    <th className="px-3 py-2 font-semibold">Mode</th>
                     <th className="px-3 py-2 font-semibold text-right">Exp</th>
                     <th className="px-3 py-2 font-semibold text-right">Episodes</th>
                     <th className="px-3 py-2 font-semibold text-right">Astrometry RMS</th>

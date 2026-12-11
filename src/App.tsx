@@ -352,7 +352,7 @@ export default function App() {
                   ISSDC Search Disclaimer
                 </div>
                 <p className="text-[#2C3E4A] leading-relaxed">
-                  This portal only provides a faster, target-resolved search interface over public metadata. All UVIT Level 2 data products remain hosted and served exclusively by{' '}
+                  This portal only provides a target-resolved search interface over public metadata. All UVIT Level 2 data products remain hosted and served exclusively by{' '}
                   <a
                     href={ISSDC_DATA_BASE}
                     target="_blank"
