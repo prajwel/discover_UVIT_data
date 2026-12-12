@@ -26,6 +26,7 @@ import {
   filterObservations,
   formatBytes,
   generateCsvExport,
+  isGuideHash,
   resolveTargetName,
   sortObservations,
 } from './lib/uvit';
@@ -58,12 +59,12 @@ export default function App() {
   const [selectedObs, setSelectedObs] = useState<UvitObservation | null>(null);
   const [queueModalOpen, setQueueModalOpen] = useState(false);
   const [activeView, setActiveView] = useState<PortalView>(() =>
-    typeof window !== 'undefined' && window.location.hash === '#guide' ? 'guide' : 'catalog'
+    typeof window !== 'undefined' && isGuideHash(window.location.hash) ? 'guide' : 'catalog'
   );
 
   useEffect(() => {
     const onHashChange = () => {
-      setActiveView(window.location.hash === '#guide' ? 'guide' : 'catalog');
+      setActiveView(isGuideHash(window.location.hash) ? 'guide' : 'catalog');
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -305,13 +306,16 @@ export default function App() {
     setActiveView(view);
     if (view === 'guide') {
       setSelectedObs(null);
-      if (window.location.hash !== '#guide') {
+      if (!isGuideHash(window.location.hash)) {
         window.location.hash = '#guide';
       }
-    } else if (window.location.hash === '#guide') {
-      window.location.hash = '#top';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } else {
+      if (isGuideHash(window.location.hash)) {
+        window.location.hash = '#top';
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (

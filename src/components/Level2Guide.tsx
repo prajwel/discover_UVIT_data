@@ -1,6 +1,10 @@
-import React from 'react';
-import { ArrowLeft, ExternalLink } from 'lucide-react';
-import { ISSDC_DATA_BASE, UVIT_FILTER_SPECS } from '../lib/uvit';
+import React, { useEffect, useState } from 'react';
+import { ArrowLeft, ExternalLink, Info } from 'lucide-react';
+import {
+  ISSDC_DATA_BASE,
+  UVIT_FILTER_SPECS,
+  getGuideSectionFromHash,
+} from '../lib/uvit';
 
 interface Level2GuideProps {
   onBackToCatalog: () => void;
@@ -36,11 +40,55 @@ const FILENAME_TOKENS = [
 ];
 
 const GUIDE_SECTIONS = [
-  { id: 'guide-package', label: 'Package & Products' },
-  { id: 'guide-modes', label: 'Filename & Windows' },
-  { id: 'guide-filters', label: 'Filters & Plate Scales' },
-  { id: 'guide-metrics', label: 'Pipeline & Metrics' },
-  { id: 'guide-caveats', label: 'Science Caveats' },
+  { slug: 'quick-start', label: 'Quick Start' },
+  { slug: 'files', label: 'Which File?' },
+  { slug: 'modes', label: 'Filenames & Windows' },
+  { slug: 'filters', label: 'Filters & Plate Scales' },
+  { slug: 'calibration', label: 'Photometry & Calibration' },
+  { slug: 'metrics', label: 'Pipeline & Metrics' },
+  { slug: 'caveats', label: 'Science Caveats' },
+  { slug: 'citation', label: 'Publication & Citation' },
+] as const;
+
+type GuideSectionSlug = (typeof GUIDE_SECTIONS)[number]['slug'];
+
+const QUICK_START_STEPS = [
+  {
+    step: '1',
+    title: 'Search by target or coordinates',
+    detail:
+      'Enter an object name, Proposal ID, Observation ID, or PI in Object(s) / Observation ID, or enter J2000 RA/Dec directly under Cone Search (J2000).',
+  },
+  {
+    step: '2',
+    title: 'Resolve target & locate pointings',
+    detail:
+      'Click Resolve (CDS Sesame SIMBAD/NED lookup) or Apply Cone to highlight nearby UVIT observations on the all-sky map and sort the table by angular separation.',
+  },
+  {
+    step: '3',
+    title: 'Filter & inspect observations',
+    detail:
+      'Narrow results by Channels (FUV, NUV, VIS), Optical Element, or Observation Year. Click any row or Inspect button to view mode-wise exposure, episodes, and Astrometry RMS.',
+  },
+  {
+    step: '4',
+    title: 'Download one or many packages',
+    detail:
+      'Download a single Level 2 tarball directly from ISSDC via L2 / Download Level 2, or check multiple rows / Queue Filtered and open Download Queue for a curl/wget script with MD5 checksums.',
+  },
+  {
+    step: '5',
+    title: 'Read disclaimer.txt first',
+    detail:
+      'After extracting the Level 2 package, inspect disclaimer.txt (and README.txt) at the top of the uvit/ directory for observation-specific pipeline notices and exposure summaries.',
+  },
+  {
+    step: '6',
+    title: 'Start with A_*_l2img.fits',
+    detail:
+      'For ordinary imaging and aperture photometry, start with the astronomical-frame A_*_l2img.fits image inside data_products/FUV_data/ or NUV_data/.',
+  },
 ];
 
 const DIRECTORY_TREE = `LEVL2AS1UVT<YYYYMMDD><OBSID>.tar_V<L1>.7.gz
@@ -59,18 +107,83 @@ const DIRECTORY_TREE = `LEVL2AS1UVT<YYYYMMDD><OBSID>.tar_V<L1>.7.gz
   ├── disclaimer.txt                # Observation-specific notices
   └── *_dqr.xml`;
 
+const VALID_SLUGS = new Set<string>(GUIDE_SECTIONS.map((s) => s.slug));
+
+function scrollToSectionElement(slug: string, behavior: ScrollBehavior = 'smooth') {
+  const el = document.getElementById(`guide-${slug}`);
+  if (el) {
+    el.scrollIntoView({ behavior, block: 'start' });
+  }
+}
+
 export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => {
-  const scrollToSection = (id: string) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const [activeSlug, setActiveSlug] = useState<GuideSectionSlug>(() => {
+    if (typeof window === 'undefined') return 'quick-start';
+    const fromHash = getGuideSectionFromHash(window.location.hash);
+    return fromHash && VALID_SLUGS.has(fromHash) ? (fromHash as GuideSectionSlug) : 'quick-start';
+  });
+
+  useEffect(() => {
+    const initial = getGuideSectionFromHash(window.location.hash);
+    if (initial && VALID_SLUGS.has(initial)) {
+      setActiveSlug(initial as GuideSectionSlug);
+      requestAnimationFrame(() => scrollToSectionElement(initial, 'auto'));
     }
+
+    const onHashChange = () => {
+      const slug = getGuideSectionFromHash(window.location.hash);
+      if (slug && VALID_SLUGS.has(slug)) {
+        setActiveSlug(slug as GuideSectionSlug);
+        scrollToSectionElement(slug, 'smooth');
+      } else if (window.location.hash === '#guide') {
+        setActiveSlug('quick-start');
+      }
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    if (typeof IntersectionObserver === 'undefined') return;
+    const elements = GUIDE_SECTIONS.map((s) => document.getElementById(`guide-${s.slug}`)).filter(
+      (el): el is HTMLElement => el !== null
+    );
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          const slug = visible[0].target.id.replace(/^guide-/, '');
+          if (VALID_SLUGS.has(slug)) {
+            setActiveSlug(slug as GuideSectionSlug);
+          }
+        }
+      },
+      { rootMargin: '-128px 0px -65% 0px', threshold: 0 }
+    );
+
+    for (const el of elements) observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const handleNavigateSection = (e: React.MouseEvent<HTMLAnchorElement>, slug: GuideSectionSlug) => {
+    e.preventDefault();
+    const targetHash = `#guide/${slug}`;
+    if (window.location.hash !== targetHash) {
+      window.history.replaceState(null, '', targetHash);
+    }
+    setActiveSlug(slug);
+    scrollToSectionElement(slug, 'smooth');
   };
 
   return (
-    <article className="space-y-6 pb-8">
-      {/* Header & Section Jump Bar */}
-      <section className="border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-4">
+    <article className="space-y-5 pb-10">
+      {/* Compact Guide Header */}
+      <section className="border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <button
             type="button"
@@ -90,36 +203,168 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
             UVIT Level 2 Science Data Guide
           </h1>
           <p className="text-sm text-[#2C3E4A] leading-relaxed">
-            Concise reference for working with regenerated AstroSat UVIT Level 2 (DR v7) products downloaded from ISSDC—covering tarball contents, FITS file suffixes, coordinate frames, filter assignments, window frame rates, quality metrics, and essential science caveats.
+            Practical onboarding and reference guide for discovering and working with regenerated AstroSat UVIT Level 2 (DR v7) products—covering quick-start search and batch download, file selection, naming conventions, filters, photometry calibration, quality metrics, caveats, and publication citation.
+          </p>
+        </div>
+      </section>
+
+      {/* Sticky Section Navigation (Desktop sticky below 60px+1px Header) */}
+      <nav
+        aria-label="Guide sections"
+        className="md:sticky md:top-[61px] z-20 border border-[#9BB4C0] bg-white/95 backdrop-blur-xs px-3 py-2.5 shadow-xs"
+      >
+        <div className="flex flex-wrap items-center gap-1.5">
+          {GUIDE_SECTIONS.map((sec) => {
+            const active = activeSlug === sec.slug;
+            return (
+              <a
+                key={sec.slug}
+                href={`#guide/${sec.slug}`}
+                onClick={(e) => handleNavigateSection(e, sec.slug)}
+                aria-current={active ? 'location' : undefined}
+                className={`border px-2.5 py-1 text-xs font-semibold transition-colors whitespace-nowrap ${
+                  active
+                    ? 'border-[#00617E] bg-[#00617E] text-white'
+                    : 'border-[#B7CCD6] bg-[#F7FBFD] text-[#00617E] hover:border-[#00617E] hover:bg-[#EBF3F7]'
+                }`}
+              >
+                {sec.label}
+              </a>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Quick Start Section */}
+      <section
+        id="guide-quick-start"
+        className="scroll-mt-20 md:scroll-mt-32 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-4"
+      >
+        <div className="border-b border-[#D1E0E7] pb-3 space-y-2">
+          <h2 className="font-display text-xl font-bold tracking-wide text-[#141E26]">
+            Quick Start — Using UVIT Level 2 data
+          </h2>
+          <div className="border-l-4 border-[#A75000] bg-[#FFF9F4] px-3.5 py-2.5 flex items-start gap-2.5">
+            <Info className="h-4 w-4 text-[#A75000] shrink-0 mt-0.5" aria-hidden="true" />
+            <p className="text-sm text-[#141E26] leading-relaxed">
+              <strong>This portal is for data discovery.</strong> The actual UVIT data products are hosted and distributed by{' '}
+              <a
+                href={ISSDC_DATA_BASE}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-semibold text-[#00617E] hover:underline"
+              >
+                ISSDC
+              </a>
+              .
+            </p>
+          </div>
+        </div>
+
+        <ol className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+          {QUICK_START_STEPS.map((item) => (
+            <li
+              key={item.step}
+              className="border border-[#B7CCD6] bg-[#F7FBFD] p-3.5 space-y-1.5"
+            >
+              <div className="flex items-center gap-2">
+                <span className="inline-flex h-5 w-5 items-center justify-center bg-[#00617E] font-mono text-xs font-bold text-white shrink-0">
+                  {item.step}
+                </span>
+                <span className="text-sm font-bold text-[#141E26]">{item.title}</span>
+              </div>
+              <p className="text-sm text-[#2C3E4A] leading-relaxed">{item.detail}</p>
+            </li>
+          ))}
+        </ol>
+
+        <div className="border border-[#B7CCD6] bg-[#EBF3F7] px-4 py-3 text-sm text-[#233844] leading-relaxed">
+          <strong className="text-[#004A61]">Downloading several observations:</strong> Select checkboxes in the catalog table or click{' '}
+          <span className="font-semibold">Queue Filtered</span>, then open{' '}
+          <span className="font-semibold">Download Queue</span> in the top bar to copy or download a resumable{' '}
+          <code className="font-mono text-xs bg-white px-1 py-0.5 border border-[#B7CCD6]">curl</code> /{' '}
+          <code className="font-mono text-xs bg-white px-1 py-0.5 border border-[#B7CCD6]">wget</code> bash script with automatic{' '}
+          <code className="font-mono text-xs bg-white px-1 py-0.5 border border-[#B7CCD6]">md5sum</code> checks, or click{' '}
+          <span className="font-semibold">Export CSV</span> for a spreadsheet containing ISSDC URLs and checksums.
+        </div>
+      </section>
+
+      {/* Section 1: Which File Do I Need? & Package Structure */}
+      <section
+        id="guide-files"
+        className="scroll-mt-20 md:scroll-mt-32 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-5"
+      >
+        <div className="border-b border-[#D1E0E7] pb-3">
+          <h2 className="font-display text-xl font-bold tracking-wide text-[#141E26]">
+            1. Which File Do I Need? &amp; Package Structure
+          </h2>
+          <p className="mt-1 text-sm text-[#4A6270] leading-relaxed">
+            Archive tarballs follow <code className="font-mono text-xs text-[#141E26]">LEVL2AS1UVT&lt;YYYYMMDD&gt;&lt;OBSID&gt;.tar_V&lt;L1&gt;.7.gz</code>, where the <code className="font-mono text-xs text-[#141E26]">.7</code> suffix denotes DR v7 regeneration.
           </p>
         </div>
 
-        <nav
-          aria-label="Guide sections"
-          className="flex flex-wrap items-center gap-2 border-t border-[#D1E0E7] pt-3"
-        >
-          {GUIDE_SECTIONS.map((sec) => (
-            <button
-              key={sec.id}
-              type="button"
-              onClick={() => scrollToSection(sec.id)}
-              className="border border-[#B7CCD6] bg-[#F7FBFD] px-3 py-1.5 text-xs font-semibold text-[#00617E] hover:border-[#00617E] hover:bg-[#EBF3F7] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              {sec.label}
-            </button>
-          ))}
-        </nav>
-      </section>
+        <div className="border-l-4 border-[#00617E] bg-[#EBF3F7] px-4 py-3 text-sm font-semibold text-[#004A61]">
+          For most imaging users, the astronomical-frame <code className="font-mono text-xs bg-white px-1.5 py-0.5 border border-[#8CB9CB]">A_</code> products are the ones to start with.
+        </div>
 
-      {/* Section 1: Package Structure & Science Products */}
-      <section id="guide-package" className="scroll-mt-20 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-5">
-        <div className="border-b border-[#D1E0E7] pb-3">
-          <h2 className="font-display text-xl font-bold tracking-wide text-[#141E26]">
-            1. Level 2 Package Structure &amp; FITS Products
-          </h2>
-          <p className="mt-1 text-xs text-[#4A6270]">
-            Archive filenames follow <code className="font-mono text-[#141E26]">LEVL2AS1UVT&lt;YYYYMMDD&gt;&lt;OBSID&gt;.tar_V&lt;L1&gt;.7.gz</code>, where the <code className="font-mono text-[#141E26]">.7</code> suffix denotes DR v7 regeneration.
-          </p>
+        <div className="overflow-x-auto border border-[#B7CCD6]">
+          <table className="w-full text-left">
+            <thead className="border-b border-[#B7CCD6] bg-[#EBF3F7] text-xs text-[#233844]">
+              <tr>
+                <th className="px-3 py-2.5 font-mono font-semibold whitespace-nowrap">Filename Pattern</th>
+                <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Channel</th>
+                <th className="px-3 py-2.5 font-semibold">Contents &amp; Typical Use</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#DCE7ED] bg-white text-sm text-[#141E26]">
+              <tr className="bg-[#F7FBFD]/60">
+                <td className="px-3 py-2.5 font-mono text-xs font-bold text-[#00617E] whitespace-nowrap align-top">
+                  A_*_l2img.fits
+                </td>
+                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap align-top">FUV / NUV</td>
+                <td className="px-3 py-2.5 leading-relaxed">
+                  <strong>Astronomical-coordinate Level 2 image (normal starting point for imaging &amp; photometry).</strong>{' '}
+                  4800 × 4800 sub-pixels (1 sub-px = 1/8 detector px); drift-, distortion-, and flat-field-corrected count rate (counts s⁻¹).
+                </td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2.5 font-mono text-xs font-bold text-[#00617E] whitespace-nowrap align-top">
+                  A_*_l2err.fits
+                </td>
+                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap align-top">FUV / NUV</td>
+                <td className="px-3 py-2.5 leading-relaxed">
+                  Associated 1σ count-rate uncertainty image (4800 × 4800 sub-pixels, counts s⁻¹) for photometric error estimation.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2.5 font-mono text-xs font-bold text-[#00617E] whitespace-nowrap align-top">
+                  A_*_l2exp.fits
+                </td>
+                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap align-top">FUV / NUV</td>
+                <td className="px-3 py-2.5 leading-relaxed">
+                  Combined effective exposure map (4800 × 4800 sub-pixels, seconds) giving per-pixel integration time across combined episodes.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2.5 font-mono text-xs font-bold text-[#00617E] whitespace-nowrap align-top">
+                  A_*_l2ce.fits
+                </td>
+                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap align-top">FUV / NUV</td>
+                <td className="px-3 py-2.5 leading-relaxed">
+                  Time-ordered photon-event list binary table with calibrated sky coordinates and timestamps; useful for time-domain work or custom event-level analysis.
+                </td>
+              </tr>
+              <tr>
+                <td className="px-3 py-2.5 font-mono text-xs font-bold text-[#A75000] whitespace-nowrap align-top">
+                  *_l2ql.fits
+                </td>
+                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap align-top">VIS</td>
+                <td className="px-3 py-2.5 leading-relaxed">
+                  Optical quick-look / aspect-related product inside <code className="font-mono text-xs">VIS_data/</code> (1800 × 1800 px rescaled from 512 × 512 frames). Intended for aspect/visual inspection only—<strong>not a calibrated UV science image</strong>.
+                </td>
+              </tr>
+            </tbody>
+          </table>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -132,81 +377,37 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
             </pre>
           </div>
 
-          <div className="lg:col-span-6 space-y-4">
-            <div className="overflow-x-auto border border-[#B7CCD6]">
-              <table className="w-full text-left text-xs">
-                <thead className="border-b border-[#B7CCD6] bg-[#EBF3F7] text-[#233844]">
-                  <tr>
-                    <th className="px-3 py-2 font-mono font-semibold whitespace-nowrap">Suffix</th>
-                    <th className="px-3 py-2 font-semibold whitespace-nowrap">Channel</th>
-                    <th className="px-3 py-2 font-semibold">Format &amp; Units</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-[#DCE7ED] bg-white text-[#141E26]">
-                  <tr>
-                    <td className="px-3 py-2 font-mono font-semibold text-[#00617E] whitespace-nowrap">*_l2img.fits</td>
-                    <td className="px-3 py-2 font-mono whitespace-nowrap">FUV / NUV</td>
-                    <td className="px-3 py-2">
-                      4800 × 4800 sub-pixels (1 sub-px = 1/8 detector px); drift-, distortion-, and flat-field-corrected count rate (counts s⁻¹).
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 font-mono font-semibold text-[#00617E] whitespace-nowrap">*_l2err.fits</td>
-                    <td className="px-3 py-2 font-mono whitespace-nowrap">FUV / NUV</td>
-                    <td className="px-3 py-2">4800 × 4800 sub-pixel 1σ count-rate uncertainty image (counts s⁻¹).</td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 font-mono font-semibold text-[#00617E] whitespace-nowrap">*_l2exp.fits</td>
-                    <td className="px-3 py-2 font-mono whitespace-nowrap">FUV / NUV</td>
-                    <td className="px-3 py-2">4800 × 4800 sub-pixel combined effective exposure map (seconds).</td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 font-mono font-semibold text-[#00617E] whitespace-nowrap">*_l2ce.fits</td>
-                    <td className="px-3 py-2 font-mono whitespace-nowrap">FUV / NUV</td>
-                    <td className="px-3 py-2">
-                      Time-ordered photon events binary table with astrometrically calibrated coordinates and timestamps.
-                    </td>
-                  </tr>
-                  <tr>
-                    <td className="px-3 py-2 font-mono font-semibold text-[#A75000] whitespace-nowrap">*_l2ql.fits</td>
-                    <td className="px-3 py-2 font-mono whitespace-nowrap">VIS</td>
-                    <td className="px-3 py-2">
-                      1800 × 1800 px image rescaled from 512 × 512 optical quick-look frames. Aspect/quick-look only (no photometric calibration).
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
+          <div className="lg:col-span-6 space-y-3">
+            <div className="border border-[#8CB9CB] bg-[#EBF3F7] p-4 space-y-1">
+              <div className="font-mono text-xs font-bold text-[#004A61]">
+                A_ Prefix — Astronomical / Sky Frame (ICRS)
+              </div>
+              <p className="text-sm text-[#233844] leading-relaxed">
+                Recommended for most science. Celestial North is UP and East is LEFT (RA/Dec aligned with image axes), with astrometry.
+              </p>
             </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="border border-[#8CB9CB] bg-[#EBF3F7] p-3.5 space-y-1">
-                <div className="font-mono text-xs font-bold text-[#004A61]">
-                  A_ Prefix — Astronomical / Sky (ICRS)
-                </div>
-                <p className="text-xs text-[#233844] leading-relaxed">
-                  Recommended for most science. Celestial North is UP and East is LEFT (RA/Dec aligned with image axes), with astrometry.
-                </p>
+            <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-1">
+              <div className="font-mono text-xs font-bold text-[#141E26]">
+                I_ Prefix — Instrument / Detector Frame
               </div>
-              <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-3.5 space-y-1">
-                <div className="font-mono text-xs font-bold text-[#141E26]">
-                  I_ Prefix — Instrument / Detector Frame
-                </div>
-                <p className="text-xs text-[#2C3E4A] leading-relaxed">
-                  Preserves the detector orientation of the reference episode, with astrometry.
-                </p>
-              </div>
+              <p className="text-sm text-[#2C3E4A] leading-relaxed">
+                Preserves the detector orientation of the reference episode, with astrometry. Useful when detector-axis orientation matters (e.g., slitless gratings).
+              </p>
             </div>
           </div>
         </div>
       </section>
 
       {/* Section 2: Filename Decoder & Window Modes */}
-      <section id="guide-modes" className="scroll-mt-20 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-5">
+      <section
+        id="guide-modes"
+        className="scroll-mt-20 md:scroll-mt-32 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-5"
+      >
         <div className="border-b border-[#D1E0E7] pb-3">
           <h2 className="font-display text-xl font-bold tracking-wide text-[#141E26]">
             2. Filename Convention &amp; Detector Window Modes
           </h2>
-          <p className="mt-1 text-xs text-[#4A6270]">
+          <p className="mt-1 text-sm text-[#4A6270] leading-relaxed">
             Every combined Level 2 FITS file encodes the observation ID, detector channel, readout mode, window size, filter slot, and coordinate frame in its filename.
           </p>
         </div>
@@ -231,7 +432,7 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
             {FILENAME_TOKENS.map((item) => (
               <div key={item.token} className="border border-[#D1E0E7] bg-white px-2.5 py-2 space-y-0.5">
                 <div className="font-mono text-xs font-bold text-[#00617E]">{item.token}</div>
-                <div className="text-[11px] text-[#2C3E4A] leading-snug">{item.meaning}</div>
+                <div className="text-xs text-[#2C3E4A] leading-snug">{item.meaning}</div>
               </div>
             ))}
           </div>
@@ -265,13 +466,16 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
       </section>
 
       {/* Section 3: Filters & Plate Scales */}
-      <section id="guide-filters" className="scroll-mt-20 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-5">
+      <section
+        id="guide-filters"
+        className="scroll-mt-20 md:scroll-mt-32 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-5"
+      >
         <div className="border-b border-[#D1E0E7] pb-3">
           <h2 className="font-display text-xl font-bold tracking-wide text-[#141E26]">
             3. Filters &amp; Plate Scales
           </h2>
-          <p className="mt-1 text-xs text-[#4A6270]">
-            FITS headers record both legacy (<code className="font-mono text-[#141E26]">FILNAMEO</code>) and standard (<code className="font-mono text-[#141E26]">FILNAMEN</code>) filter names.
+          <p className="mt-1 text-sm text-[#4A6270] leading-relaxed">
+            FITS headers record both legacy (<code className="font-mono text-xs text-[#141E26]">FILNAMEO</code>) and standard (<code className="font-mono text-xs text-[#141E26]">FILNAMEN</code>) filter names.
           </p>
         </div>
 
@@ -331,108 +535,202 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
         </div>
       </section>
 
-      {/* Section 4: Processing Terms & Portal Metrics */}
-      <section id="guide-metrics" className="scroll-mt-20 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-4">
+      {/* Section 4: Photometry & Calibration */}
+      <section
+        id="guide-calibration"
+        className="scroll-mt-20 md:scroll-mt-32 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-4"
+      >
         <div className="border-b border-[#D1E0E7] pb-3">
           <h2 className="font-display text-xl font-bold tracking-wide text-[#141E26]">
-            4. Processing Stages &amp; Portal Quality Metrics
+            4. Photometry &amp; Calibration
           </h2>
-          <p className="mt-1 text-xs text-[#4A6270]">
+          <p className="mt-1 text-sm text-[#4A6270] leading-relaxed">
+            Level 2 science images record count-rate units rather than flux-calibrated quantities.
+          </p>
+        </div>
+
+        <div className="space-y-3 text-sm text-[#2C3E4A] leading-relaxed max-w-4xl">
+          <p>
+            UVIT Level 2 FUV and NUV science images (<code className="font-mono text-xs text-[#141E26]">*_l2img.fits</code>) contain drift-, distortion-, and flat-field-corrected count rates in <code className="font-mono text-xs text-[#141E26]">counts s⁻¹</code>. Converting measured count rates into AB magnitudes or physical flux units requires applying the appropriate UVIT instrument calibration.
+          </p>
+          <p>
+            Before extracting final magnitudes, fluxes, or upper limits, consult the published UVIT calibration documentation and DR v7 release notes for:
+          </p>
+          <ul className="list-disc pl-5 space-y-1 text-sm text-[#2C3E4A]">
+            <li>Filter zero points (AB magnitude system)</li>
+            <li>Count-rate-to-flux unit conversion factors</li>
+            <li>Point-spread function (PSF) characterization and aperture corrections</li>
+            <li>Detector sensitivity and filter calibration updates</li>
+            <li>Bright-source effects such as coincidence loss and saturation</li>
+          </ul>
+        </div>
+      </section>
+
+      {/* Section 5: Processing Stages & Portal Quality Metrics */}
+      <section
+        id="guide-metrics"
+        className="scroll-mt-20 md:scroll-mt-32 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-4"
+      >
+        <div className="border-b border-[#D1E0E7] pb-3">
+          <h2 className="font-display text-xl font-bold tracking-wide text-[#141E26]">
+            5. Processing Stages &amp; Portal Quality Metrics
+          </h2>
+          <p className="mt-1 text-sm text-[#4A6270] leading-relaxed">
             Key pipeline terminology, FITS header keywords, and archive quality diagnostics.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-1.5">
             <div className="font-mono text-xs font-bold text-[#00617E]">Frame → Coadd → Combine</div>
-            <p className="text-xs text-[#2C3E4A] leading-relaxed">
-              Individual frames (~28.72 Hz full-window UV PC or ~1 s VIS IM) are drift-corrected and merged per orbit/dwell into a <strong>Coadded image</strong> (one episode). Separate episodes are then registered and <strong>Combined</strong> into final <code className="font-mono">data_products/</code> images and event lists.
+            <p className="text-sm text-[#2C3E4A] leading-relaxed">
+              Individual frames (~28.72 Hz full-window UV PC or ~1 s VIS IM) are drift-corrected and merged per orbit/episode into a <strong>Coadded image</strong> (one episode). Separate episodes are then registered and <strong>Combined</strong> into final <code className="font-mono text-xs">data_products/</code> images and event lists.
             </p>
           </div>
 
           <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-1.5">
             <div className="font-mono text-xs font-bold text-[#00617E]">COMBMETH (Combining Method)</div>
-            <p className="text-xs text-[#2C3E4A] leading-relaxed">
-              FITS header keyword recording how multi-episode UV shifts were derived: <code className="font-mono">DEFAULT_METHOD</code> (all events), <code className="font-mono">ALT_METHOD1</code> (background-filtered for faint UV fields), or <code className="font-mono">ALT_METHOD2</code> (bright-source selection for gratings and extended sources).
+            <p className="text-sm text-[#2C3E4A] leading-relaxed">
+              FITS header keyword recording how multi-episode UV shifts were derived: <code className="font-mono text-xs">DEFAULT_METHOD</code> (all events), <code className="font-mono text-xs">ALT_METHOD1</code> (background-filtered for faint UV fields), or <code className="font-mono text-xs">ALT_METHOD2</code> (bright-source selection for gratings and extended sources).
             </p>
           </div>
 
           <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-1.5">
             <div className="font-mono text-xs font-bold text-[#00617E]">ASTMETH &amp; Astrometry RMS</div>
-            <p className="text-xs text-[#2C3E4A] leading-relaxed">
-              <code className="font-mono">Direct</code> matches UV sources directly against Gaia DR3/DR2 + Tycho-2 (typical RMS &lt; 1&Prime;). <code className="font-mono">Indirect</code> transforms the VIS astrometric solution onto the UV frame when Direct method fails (errors up to ~5&Prime;).
-            </p>
-          </div>
-
-          <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-1.5">
-            <div className="font-mono text-xs font-bold text-[#00617E]">combining_r (R) &amp; SEER_1 / SEER_2</div>
-            <p className="text-xs text-[#2C3E4A] leading-relaxed">
-              <code className="font-mono">R = (max(C) − min(C)) / mean(C)</code> checks flux consistency across episodes for bright stars (R ≥ 0.3 triggers manual QA, though intrinsic variability or field-edge losses can also raise R). <code className="font-mono">SEER</code> (r = 2.5 vs r = 5.0 sub-px encircled energy ratio) tracks PSF sharpness (~0.68 FUV, ~0.70 NUV nominal).
+            <p className="text-sm text-[#2C3E4A] leading-relaxed">
+              <code className="font-mono text-xs">Direct</code> matches UV sources directly against astrometric reference stars (Gaia DR3/DR2 + Tycho-2). When Direct matching fails, <code className="font-mono text-xs">Indirect</code> transfers the VIS astrometric solution onto the UV frame with coarser accuracy. Check <code className="font-mono text-xs">Astrometry RMS</code> in the Observation Inspector and <code className="font-mono text-xs">ASTMETH</code> in FITS headers.
             </p>
           </div>
         </div>
       </section>
 
-      {/* Section 5: Essential Science Caveats */}
-      <section id="guide-caveats" className="scroll-mt-20 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-4">
+      {/* Section 6: Essential Science Caveats */}
+      <section
+        id="guide-caveats"
+        className="scroll-mt-20 md:scroll-mt-32 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-4"
+      >
         <div className="border-b border-[#D1E0E7] pb-3">
           <h2 className="font-display text-xl font-bold tracking-wide text-[#141E26]">
-            5. Essential Science Caveats
+            6. Essential Science Caveats
           </h2>
-          <p className="mt-1 text-xs text-[#4A6270]">
-            Important operational and calibration notes before running photometry or astrometry on UVIT Level 2 files.
+          <p className="mt-1 text-sm text-[#4A6270] leading-relaxed">
+            Important operational, astrometric, and calibration warnings to check before running science analysis on UVIT Level 2 files.
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           <div className="border border-[#A75000] bg-[#FFF9F4] p-4 space-y-1">
-            <div className="text-xs font-bold text-[#8C4300]">
-              Episode-wise products lack calibrated astrometry
+            <div className="text-sm font-bold text-[#8C4300]">
+              disclaimer.txt inspection
             </div>
-            <p className="text-xs text-[#2C3E4A] leading-relaxed">
-              Pipeline astrometry is not carried out on episode-wise products, so their astrometry could be really bad. Always use the combined science products under <code className="font-mono">data_products/</code>.
+            <p className="text-sm text-[#2C3E4A] leading-relaxed">
+              Always read the observation-specific <code className="font-mono text-xs">disclaimer.txt</code> inside each Level 2 package. It records pipeline warnings alongside Scheduled, Level 1, and Level 2 exposure times, FUV hot-pixel masking, centroid-gap losses, exposure-map or scattered-light artefacts, ~1 s MJD timing precision, and any TCT absolute-timing issues.
             </p>
           </div>
 
           <div className="border border-[#A75000] bg-[#FFF9F4] p-4 space-y-1">
-            <div className="text-xs font-bold text-[#8C4300]">
-              VIS quick-look images are not photometrically calibrated
+            <div className="text-sm font-bold text-[#8C4300]">
+              Bright-source saturation &amp; coincidence loss
             </div>
-            <p className="text-xs text-[#2C3E4A] leading-relaxed">
-              <code className="font-mono">VIS_data/*_l2ql.fits</code> images are intended solely for visual inspection and aspect reference. Minor processing artefacts may also appear as dark spots near bright optical sources.
+            <p className="text-sm text-[#2C3E4A] leading-relaxed">
+              UVIT photon-counting detectors (FUV and NUV) experience coincidence loss and saturation for bright UV sources.
+            </p>
+          </div>
+
+          <div className="border border-[#A75000] bg-[#FFF9F4] p-4 space-y-1">
+            <div className="text-sm font-bold text-[#8C4300]">
+              Episode-wise products lack calibrated astrometry
+            </div>
+            <p className="text-sm text-[#2C3E4A] leading-relaxed">
+              Pipeline astrometry is not carried out on episode-wise files under <code className="font-mono text-xs">subsidiary_data_and_information/episode_data/</code>, so their astrometry can be substantially offset. Always use the combined science products under <code className="font-mono text-xs">data_products/</code>.
+            </p>
+          </div>
+
+          <div className="border border-[#A75000] bg-[#FFF9F4] p-4 space-y-1">
+            <div className="text-sm font-bold text-[#8C4300]">
+              VIS quick-look images are not calibrated science images
+            </div>
+            <p className="text-sm text-[#2C3E4A] leading-relaxed">
+              VIS products (<code className="font-mono text-xs">VIS_data/*_l2ql.fits</code>) reflect the optical channel used primarily for spacecraft drift and aspect tracking and are not photometrically calibrated science images. Minor dark-spot processing artefacts may also appear near bright optical sources.
             </p>
           </div>
 
           <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-1">
-            <div className="text-xs font-bold text-[#141E26]">
-              NUV channel end of operations (August 2018)
+            <div className="text-sm font-bold text-[#141E26]">
+              Direct vs. Indirect astrometric solutions
             </div>
-            <p className="text-xs text-[#2C3E4A] leading-relaxed">
-              The UVIT NUV detector ceased operating in August 2018, leaving roughly three years of NUV archival observations alongside continuing FUV and VIS coverage.
+            <p className="text-sm text-[#2C3E4A] leading-relaxed">
+              Astrometric quality differs between <code className="font-mono text-xs">Direct</code> solutions (matched directly using UV sources against astrometric catalogs) and <code className="font-mono text-xs">Indirect</code> solutions (transformed from the VIS astrometric solution when Direct matching fails). Verify <code className="font-mono text-xs">ASTMETH</code> in the FITS header and mode-wise <code className="font-mono text-xs">Astrometry RMS</code> in the Observation Inspector.
             </p>
           </div>
 
           <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-1">
-            <div className="text-xs font-bold text-[#141E26]">
-              N219M (NUVB15) plate scale &amp; astrometric RMS
+            <div className="text-sm font-bold text-[#141E26]">
+              NUV channel unavailability (ended 30 March 2018)
             </div>
-            <p className="text-xs text-[#2C3E4A] leading-relaxed">
-              Because N219M introduces slight optical power, its plate scale is slightly larger (<code className="font-mono">0.41944&Prime;/sub-px</code>) and its typical astrometric RMS is more than twice that of other UV filters.
+            <p className="text-sm text-[#2C3E4A] leading-relaxed">
+              The NUV channel operated during the early part of the AstroSat mission and became unavailable on <strong>30 March 2018</strong> during a detector reset operation. Archival NUV observations from before that date remain available in the archive alongside FUV and VIS observations.
             </p>
           </div>
 
           <div className="md:col-span-2 border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-1">
-            <div className="text-xs font-bold text-[#141E26]">
-              disclaimer.txt inspection
+            <div className="text-sm font-bold text-[#141E26]">
+              N219M (NUVB15) plate scale &amp; astrometric RMS
             </div>
-            <p className="text-xs text-[#2C3E4A] leading-relaxed">
-              Always review the observation-specific <code className="font-mono">disclaimer.txt</code> included in each tarball. It reports Scheduled, Level 1, and Level 2 exposure times alongside dataset-specific notices on FUV hot-pixel masking, centroid-gap losses, exposure-map or scattered-light artefacts, ~1 s MJD timing precision, and any TCT absolute-timing errors.
+            <p className="text-sm text-[#2C3E4A] leading-relaxed">
+              Because N219M introduces slight optical power, its plate scale is slightly larger (<code className="font-mono text-xs">0.41944&Prime;/sub-px</code>) and its typical astrometric RMS is noticeably higher than that of other UV filters.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 7: Using UVIT Data in a Publication */}
+      <section
+        id="guide-citation"
+        className="scroll-mt-20 md:scroll-mt-32 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-4"
+      >
+        <div className="border-b border-[#D1E0E7] pb-3">
+          <h2 className="font-display text-xl font-bold tracking-wide text-[#141E26]">
+            7. Using UVIT Data in a Publication
+          </h2>
+          <p className="mt-1 text-sm text-[#4A6270] leading-relaxed">
+            Recommended citation and archival attribution references when publishing results from AstroSat UVIT Level 2 data.
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm text-[#2C3E4A] leading-relaxed">
+          <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#00617E]">
+              Data Release &amp; Calibration References
+            </div>
+            <p>
+              When using regenerated UVIT Level 2 (DR v7) products, cite <strong>Joseph et al. (2025)</strong>, Journal of Astrophysics and Astronomy, 46, 41, DOI:{' '}
+              <a
+                href="https://doi.org/10.1007/s12036-025-10069-5"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-xs text-[#00617E] hover:underline"
+              >
+                10.1007/s12036-025-10069-5
+              </a>
+              , <em>UVIT data release version 7: Regenerated high-level UVIT data products</em>, along with the published UVIT instrument and calibration literature corresponding to the zero points or other calibration parameters used in your analysis.
+            </p>
+          </div>
+
+          <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-2">
+            <div className="text-xs font-bold uppercase tracking-wider text-[#00617E]">
+              Official Data Source &amp; Acknowledgements
+            </div>
+            <p>
+              All UVIT Level 2 data products are hosted and distributed by the <strong>Indian Space Science Data Centre (ISSDC, ISRO)</strong>. Please follow the AstroSat / UVIT / ISSDC acknowledgement wording specified by ISSDC.
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D1E0E7] pt-3 text-xs text-[#4A6270]">
-          <span>Primary documentation references for UVIT DR v7</span>
+          <span>
+            Portal note: this site provides metadata search and discovery over ISSDC&apos;s public <code className="font-mono">uvit.json</code> index.
+          </span>
           <div className="flex flex-wrap items-center gap-4 font-mono">
             <a
               href="https://arxiv.org/html/2504.00982v1"

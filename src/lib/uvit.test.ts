@@ -12,7 +12,9 @@ import {
   galacticToEquatorial,
   generateCsvExport,
   generateDownloadScript,
+  getGuideSectionFromHash,
   getPointRadiusPx,
+  isGuideHash,
   normalizeCatalogText,
   normalizeUvitJson,
   parseDecInput,
@@ -330,4 +332,19 @@ test('UVIT_FILTER_SPECS matches canonical Curvit filter slot assignments', () =>
   assert.equal(byCode.get('VIS-F5')?.lambdaEffNm, 420.0);
   assert.equal(byCode.get('VIS-F5')?.bandwidthNm, 220.0);
 });
+
+test('isGuideHash and getGuideSectionFromHash handle #guide and section deep links', () => {
+  assert.equal(isGuideHash('#guide'), true);
+  assert.equal(isGuideHash('#guide/quick-start'), true);
+  assert.equal(isGuideHash('#guide/caveats'), true);
+  assert.equal(isGuideHash('#top'), false);
+  assert.equal(isGuideHash(''), false);
+
+  assert.equal(getGuideSectionFromHash('#guide'), null);
+  assert.equal(getGuideSectionFromHash('#guide/'), null);
+  assert.equal(getGuideSectionFromHash('#guide/files'), 'files');
+  assert.equal(getGuideSectionFromHash('#guide/calibration'), 'calibration');
+  assert.equal(getGuideSectionFromHash('#top'), null);
+});
+
 

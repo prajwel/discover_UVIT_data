@@ -24,7 +24,7 @@ export const Header: React.FC<HeaderProps> = ({
 
   return (
     <header className="sticky top-0 z-30 border-b border-[#B7CCD6] bg-white">
-      <div className="mx-auto flex max-w-[1440px] flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 sm:gap-x-6 gap-y-2 px-4 py-3 sm:px-6">
+      <div className="mx-auto flex max-w-[1440px] flex-wrap sm:flex-nowrap items-center justify-between gap-x-3 sm:gap-x-6 gap-y-2 px-4 py-3 md:h-[60px] md:py-0 sm:px-6">
         <a
           href="#top"
           onClick={(e) => {

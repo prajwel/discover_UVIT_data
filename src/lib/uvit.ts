@@ -236,6 +236,16 @@ export async function resolveTargetName(query: string): Promise<ResolvedTarget |
   return null;
 }
 
+export function isGuideHash(hash: string): boolean {
+  return hash === '#guide' || hash.startsWith('#guide/');
+}
+
+export function getGuideSectionFromHash(hash: string): string | null {
+  if (!hash.startsWith('#guide/')) return null;
+  const slug = hash.slice('#guide/'.length).trim();
+  return slug ? slug : null;
+}
+
 export function buildIssdcDownloadUrl(suffix: string, filename: string): string {
   const cleanSuffix = suffix.replace(/^\/+/, '').replace(/^uvit\/+/, '');
   const cleanFile = filename.replace(/^\/+/, '');
