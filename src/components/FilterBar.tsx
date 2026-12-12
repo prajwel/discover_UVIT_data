@@ -140,13 +140,13 @@ export const FilterBar: React.FC<FilterBarProps> = ({
       <div className={`${mobileOpen ? 'block' : 'hidden lg:block'} space-y-5`}>
         {/* Target Name Resolution & Search */}
         <form onSubmit={handleResolveSubmit} className="space-y-2">
-          <label htmlFor="uvit-search-input" className="block text-xs font-semibold text-[#00617E]">
-            Object(s) / Observation ID
+          <label htmlFor="uvit-search-input" className="block text-[13px] font-semibold text-[#00617E]">
+            Target / Observation / Proposal / PI
           </label>
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-stretch gap-1.5">
             <div className="relative flex-1 min-w-0">
               <Search
-                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#546E7A]"
+                className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#546E7A]"
                 aria-hidden="true"
               />
               <input
@@ -155,25 +155,26 @@ export const FilterBar: React.FC<FilterBarProps> = ({
                 value={criteria.query}
                 onChange={(e) => onChange({ ...criteria, query: e.target.value })}
                 placeholder="Andromeda, M87, NGC 188"
-                className="w-full border border-[#4D6874] bg-white pl-8 pr-2.5 py-2 text-xs text-[#141E26] placeholder:text-[#6B828E] focus:border-[#00617E] focus:outline-none focus:ring-1 focus:ring-[#00617E]"
+                className="w-full border border-[#4D6874] bg-white pl-8 pr-2.5 py-2 text-base md:text-sm text-[#141E26] placeholder:text-[#6B828E] focus:border-[#00617E] focus:outline-none focus:ring-1 focus:ring-[#00617E]"
               />
             </div>
             <button
               type="submit"
               disabled={resolvingTarget || !criteria.query.trim()}
               title="Resolve astronomical target name to J2000 coordinates via SIMBAD/NED"
-              className="inline-flex items-center gap-1 bg-[#00617E] px-3 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#004A61] disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+              className="inline-flex items-center justify-center gap-1 bg-[#00617E] px-3 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#004A61] disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap shrink-0"
             >
               <Crosshair className="h-3.5 w-3.5" aria-hidden="true" />
               {resolvingTarget ? 'Resolving…' : 'Resolve'}
             </button>
           </div>
-          <p className="text-[11px] text-[#4A6270]">
-            Type to filter locally, or press Enter / Resolve for SIMBAD/NED coordinates.
+          <p className="text-[13px] text-[#3D5563] leading-snug">
+            Type to search the portal locally. For an astronomical target name, press{' '}
+            <strong className="font-semibold text-[#141E26]">Resolve</strong> to obtain SIMBAD/NED coordinates and perform a cone search.
           </p>
 
           {resolvedTarget && (
-            <div className="border border-[#8CB9CB] bg-[#CFE5EE] px-2.5 py-2 text-[11px] text-[#141E26] space-y-0.5">
+            <div className="border border-[#8CB9CB] bg-[#CFE5EE] px-2.5 py-2 text-xs text-[#141E26] space-y-0.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-bold text-[#004A61] truncate">
                   {resolvedTarget.canonicalName}
@@ -195,7 +196,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           )}
 
           {resolveError && (
-            <p role="status" className="text-[11px] font-medium text-[#A75000]">
+            <p role="status" className="text-xs font-medium text-[#A75000]">
               {resolveError}
             </p>
           )}
@@ -204,7 +205,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         {/* Cone Search */}
         <form onSubmit={applyConeSearch} className="space-y-2.5 border-t border-[#D1E0E7] pt-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-[#00617E]">Cone Search (J2000)</span>
+            <span className="text-[13px] font-semibold text-[#00617E]">Cone Search (J2000)</span>
             {criteria.cone && (
               <button
                 type="button"
@@ -217,7 +218,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </div>
           <div className="grid grid-cols-2 gap-2">
             <div>
-              <label htmlFor="cone-ra" className="block text-[11px] font-medium text-[#4A6270] mb-1">
+              <label htmlFor="cone-ra" className="block text-xs font-medium text-[#3D5563] mb-1">
                 RA (deg / HMS)
               </label>
               <input
@@ -230,7 +231,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
               />
             </div>
             <div>
-              <label htmlFor="cone-dec" className="block text-[11px] font-medium text-[#4A6270] mb-1">
+              <label htmlFor="cone-dec" className="block text-xs font-medium text-[#3D5563] mb-1">
                 Dec (deg / DMS)
               </label>
               <input
@@ -245,7 +246,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
           </div>
           <div className="flex items-end gap-2">
             <div className="flex-1">
-              <label htmlFor="cone-radius" className="block text-[11px] font-medium text-[#4A6270] mb-1">
+              <label htmlFor="cone-radius" className="block text-xs font-medium text-[#3D5563] mb-1">
                 Radius (arcmin)
               </label>
               <input
@@ -275,7 +276,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
         {/* Channel Toggles */}
         <div className="space-y-2 border-t border-[#D1E0E7] pt-4">
-          <span className="block text-xs font-semibold text-[#00617E]">Channels</span>
+          <span className="block text-[13px] font-semibold text-[#00617E]">Channels</span>
           <div className="grid grid-cols-3 border border-[#4D6874] divide-x divide-[#4D6874] bg-white">
             {(['FUV', 'NUV', 'VIS'] as const).map((ch) => {
               const active = criteria.channels.includes(ch);
@@ -300,7 +301,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
         {/* Filter Wheel Code */}
         <div className="space-y-1.5 border-t border-[#D1E0E7] pt-4">
-          <label htmlFor="uvit-filter-select" className="block text-xs font-semibold text-[#00617E]">
+          <label htmlFor="uvit-filter-select" className="block text-[13px] font-semibold text-[#00617E]">
             Optical Element
           </label>
           <select
@@ -321,7 +322,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
 
         {/* Observation Year */}
         <div className="space-y-1.5 border-t border-[#D1E0E7] pt-4">
-          <label htmlFor="uvit-year-select" className="block text-xs font-semibold text-[#00617E]">
+          <label htmlFor="uvit-year-select" className="block text-[13px] font-semibold text-[#00617E]">
             Observation Year
           </label>
           <select

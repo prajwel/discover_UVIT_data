@@ -55,15 +55,15 @@ type GuideSectionSlug = (typeof GUIDE_SECTIONS)[number]['slug'];
 const QUICK_START_STEPS = [
   {
     step: '1',
-    title: 'Search by target or coordinates',
+    title: 'Search locally or by coordinates',
     detail:
-      'Enter an object name, Proposal ID, Observation ID, or PI in Object(s) / Observation ID, or enter J2000 RA/Dec directly under Cone Search (J2000).',
+      'Type a target name, Observation ID, Proposal ID, or PI into Target / Observation / Proposal / PI to filter the portal locally, or enter J2000 RA/Dec directly under Cone Search (J2000).',
   },
   {
     step: '2',
-    title: 'Resolve target & locate pointings',
+    title: 'Resolve target names to sky position',
     detail:
-      'Click Resolve (CDS Sesame SIMBAD/NED lookup) or Apply Cone to highlight nearby UVIT observations on the all-sky map and sort the table by angular separation.',
+      'For an astronomical target name, press Resolve to look up SIMBAD/NED coordinates and run a cone search, or click Apply Cone to highlight nearby pointings and sort by angular separation.',
   },
   {
     step: '3',
@@ -309,7 +309,7 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
 
         <div className="overflow-x-auto border border-[#B7CCD6]">
           <table className="w-full text-left">
-            <thead className="border-b border-[#B7CCD6] bg-[#EBF3F7] text-xs text-[#233844]">
+            <thead className="border-b border-[#B7CCD6] bg-[#EBF3F7] text-[13px] text-[#233844]">
               <tr>
                 <th className="px-3 py-2.5 font-mono font-semibold whitespace-nowrap">Filename Pattern</th>
                 <th className="px-3 py-2.5 font-semibold whitespace-nowrap">Channel</th>
@@ -318,47 +318,47 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
             </thead>
             <tbody className="divide-y divide-[#DCE7ED] bg-white text-sm text-[#141E26]">
               <tr className="bg-[#F7FBFD]/60">
-                <td className="px-3 py-2.5 font-mono text-xs font-bold text-[#00617E] whitespace-nowrap align-top">
+                <td className="px-3 py-2.5 font-mono text-[13px] font-bold text-[#00617E] whitespace-nowrap align-top">
                   A_*_l2img.fits
                 </td>
-                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap align-top">FUV / NUV</td>
+                <td className="px-3 py-2.5 font-mono text-[13px] whitespace-nowrap align-top">FUV / NUV</td>
                 <td className="px-3 py-2.5 leading-relaxed">
                   <strong>Astronomical-coordinate Level 2 image (normal starting point for imaging &amp; photometry).</strong>{' '}
                   4800 × 4800 sub-pixels (1 sub-px = 1/8 detector px); drift-, distortion-, and flat-field-corrected count rate (counts s⁻¹).
                 </td>
               </tr>
               <tr>
-                <td className="px-3 py-2.5 font-mono text-xs font-bold text-[#00617E] whitespace-nowrap align-top">
+                <td className="px-3 py-2.5 font-mono text-[13px] font-bold text-[#00617E] whitespace-nowrap align-top">
                   A_*_l2err.fits
                 </td>
-                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap align-top">FUV / NUV</td>
+                <td className="px-3 py-2.5 font-mono text-[13px] whitespace-nowrap align-top">FUV / NUV</td>
                 <td className="px-3 py-2.5 leading-relaxed">
                   Associated 1σ count-rate uncertainty image (4800 × 4800 sub-pixels, counts s⁻¹) for photometric error estimation.
                 </td>
               </tr>
               <tr>
-                <td className="px-3 py-2.5 font-mono text-xs font-bold text-[#00617E] whitespace-nowrap align-top">
+                <td className="px-3 py-2.5 font-mono text-[13px] font-bold text-[#00617E] whitespace-nowrap align-top">
                   A_*_l2exp.fits
                 </td>
-                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap align-top">FUV / NUV</td>
+                <td className="px-3 py-2.5 font-mono text-[13px] whitespace-nowrap align-top">FUV / NUV</td>
                 <td className="px-3 py-2.5 leading-relaxed">
                   Combined effective exposure map (4800 × 4800 sub-pixels, seconds) giving per-pixel integration time across combined episodes.
                 </td>
               </tr>
               <tr>
-                <td className="px-3 py-2.5 font-mono text-xs font-bold text-[#00617E] whitespace-nowrap align-top">
+                <td className="px-3 py-2.5 font-mono text-[13px] font-bold text-[#00617E] whitespace-nowrap align-top">
                   A_*_l2ce.fits
                 </td>
-                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap align-top">FUV / NUV</td>
+                <td className="px-3 py-2.5 font-mono text-[13px] whitespace-nowrap align-top">FUV / NUV</td>
                 <td className="px-3 py-2.5 leading-relaxed">
                   Time-ordered photon-event list binary table with calibrated sky coordinates and timestamps; useful for time-domain work or custom event-level analysis.
                 </td>
               </tr>
               <tr>
-                <td className="px-3 py-2.5 font-mono text-xs font-bold text-[#A75000] whitespace-nowrap align-top">
+                <td className="px-3 py-2.5 font-mono text-[13px] font-bold text-[#A75000] whitespace-nowrap align-top">
                   *_l2ql.fits
                 </td>
-                <td className="px-3 py-2.5 font-mono text-xs whitespace-nowrap align-top">VIS</td>
+                <td className="px-3 py-2.5 font-mono text-[13px] whitespace-nowrap align-top">VIS</td>
                 <td className="px-3 py-2.5 leading-relaxed">
                   Optical quick-look / aspect-related product inside <code className="font-mono text-xs">VIS_data/</code> (1800 × 1800 px rescaled from 512 × 512 frames). Intended for aspect/visual inspection only—<strong>not a calibrated UV science image</strong>.
                 </td>
@@ -369,10 +369,10 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           <div className="lg:col-span-6 border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-2">
-            <div className="text-[11px] font-semibold uppercase tracking-wider text-[#00617E]">
+            <div className="text-xs font-semibold uppercase tracking-wider text-[#00617E]">
               Extracted Tarball Layout
             </div>
-            <pre className="overflow-x-auto font-mono text-[11px] leading-relaxed text-[#141E26]">
+            <pre className="overflow-x-auto font-mono text-xs leading-relaxed text-[#141E26]">
               {DIRECTORY_TREE}
             </pre>
           </div>
@@ -443,7 +443,7 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
             UV Detector Window Modes &amp; Nominal Frame Rates
           </div>
           <div className="overflow-x-auto border border-[#B7CCD6]">
-            <table className="w-full text-left text-xs tabular-nums">
+            <table className="w-full text-left text-[13px] tabular-nums">
               <thead className="border-b border-[#B7CCD6] bg-[#EBF3F7] text-[#233844]">
                 <tr>
                   <th className="px-3 py-2 font-mono font-semibold">Mode Code</th>
@@ -480,7 +480,7 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
         </div>
 
         <div className="overflow-x-auto border border-[#B7CCD6]">
-          <table className="w-full text-left text-xs tabular-nums">
+          <table className="w-full text-left text-[13px] tabular-nums">
             <thead className="border-b border-[#B7CCD6] bg-[#EBF3F7] text-[#233844]">
               <tr>
                 <th className="px-3 py-2 font-mono font-semibold">Portal Code</th>
@@ -563,6 +563,75 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
             <li>Detector sensitivity and filter calibration updates</li>
             <li>Bright-source effects such as coincidence loss and saturation</li>
           </ul>
+        </div>
+
+        <div className="border border-[#B7CCD6] bg-[#F7FBFD] p-4 space-y-3">
+          <div className="text-xs font-bold uppercase tracking-wider text-[#00617E]">
+            Key Calibration References
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-sm text-[#2C3E4A] leading-relaxed">
+            <div className="border border-[#D1E0E7] bg-white p-3.5 space-y-1.5">
+              <div className="font-semibold text-[#141E26]">
+                Tandon et al. 2020, AJ, 159, 158
+              </div>
+              <div>
+                <a
+                  href="https://doi.org/10.3847/1538-3881/ab72a3"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-baseline gap-1 font-medium text-[#00617E] hover:underline"
+                >
+                  <span>&ldquo;Additional Calibration of the Ultraviolet Imaging Telescope on Board AstroSat&rdquo;</span>
+                  <ExternalLink className="h-3 w-3 shrink-0 self-center" aria-hidden="true" />
+                </a>
+              </div>
+              <div className="font-mono text-xs text-[#3D5563]">
+                DOI:{' '}
+                <a
+                  href="https://doi.org/10.3847/1538-3881/ab72a3"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#00617E] hover:underline"
+                >
+                  10.3847/1538-3881/ab72a3
+                </a>
+              </div>
+              <p className="text-sm text-[#2C3E4A]">
+                Recommended for updated photometric zero points, sensitivity, saturation/coincidence-loss calibration, PSF characterization, and flat-field calibration.
+              </p>
+            </div>
+
+            <div className="border border-[#D1E0E7] bg-white p-3.5 space-y-1.5">
+              <div className="font-semibold text-[#141E26]">
+                Tandon et al. 2017, AJ, 154, 128
+              </div>
+              <div>
+                <a
+                  href="https://doi.org/10.3847/1538-3881/aa8451"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-baseline gap-1 font-medium text-[#00617E] hover:underline"
+                >
+                  <span>&ldquo;In-orbit Calibrations of the Ultraviolet Imaging Telescope&rdquo;</span>
+                  <ExternalLink className="h-3 w-3 shrink-0 self-center" aria-hidden="true" />
+                </a>
+              </div>
+              <div className="font-mono text-xs text-[#3D5563]">
+                DOI:{' '}
+                <a
+                  href="https://doi.org/10.3847/1538-3881/aa8451"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[#00617E] hover:underline"
+                >
+                  10.3847/1538-3881/aa8451
+                </a>
+              </div>
+              <p className="text-sm text-[#2C3E4A]">
+                Foundational in-orbit calibration reference covering early-mission detector characterization, zero points, and photometric methodology.
+              </p>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -733,12 +802,12 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
           </span>
           <div className="flex flex-wrap items-center gap-4 font-mono">
             <a
-              href="https://arxiv.org/html/2504.00982v1"
+              href="https://doi.org/10.1007/s12036-025-10069-5"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1 text-[#00617E] hover:underline"
             >
-              <span>Joseph et al. (2025) DR v7 Paper</span>
+              <span>Joseph et al. (2025), J. Astrophys. Astron., 46, 41</span>
               <ExternalLink className="h-3 w-3" aria-hidden="true" />
             </a>
             <a

@@ -124,7 +124,7 @@ export const ObservationTable: React.FC<ObservationTableProps> = ({
       {items.length === 0 ? (
         <div className="px-6 py-14 text-center space-y-3">
           <p className="text-sm font-semibold text-[#141E26]">No UVIT observations match your current filters.</p>
-          <p className="text-xs text-[#4A6270] max-w-md mx-auto">
+          <p className="text-sm text-[#4A6270] max-w-md mx-auto">
             Try resolving a target name to J2000 sky coordinates, expanding your cone radius, or clearing the form.
           </p>
           <button

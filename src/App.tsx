@@ -360,13 +360,14 @@ export default function App() {
                   <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>UVIT Level 2 Data Release v7 &amp; Pipeline v7</span>
                 </div>
-                <p className="text-xs text-[#141E26] leading-relaxed">
-                  <strong>UVIT Data Release version 7: Regenerated high-level UVIT data products</strong> (Joseph et al., arXiv:2504.00982v1) — data release paper describing UVIT Level 2 Data Release version 7 and explaining the <strong>UVIT Level 2 pipeline version 7</strong>.
+                <p className="text-sm text-[#141E26] leading-relaxed">
+                  <strong>UVIT data release version 7: Regenerated high-level UVIT data products</strong> (Joseph et al., 2025, <em>J. Astrophys. Astron.</em>, 46, 41; DOI:{' '}
+                  <span className="font-mono text-xs text-[#004A61]">10.1007/s12036-025-10069-5</span>) — data release paper describing UVIT Level 2 Data Release version 7 and explaining the <strong>UVIT Level 2 pipeline version 7</strong>.
                 </p>
               </div>
               <div className="flex flex-wrap sm:flex-col items-stretch gap-1.5 shrink-0">
                 <a
-                  href="https://arxiv.org/html/2504.00982v1"
+                  href="https://doi.org/10.1007/s12036-025-10069-5"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center justify-center gap-1.5 bg-[#00617E] px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#004A61] transition-colors whitespace-nowrap"
@@ -386,11 +387,11 @@ export default function App() {
 
             <div className="lg:col-span-5 border border-[#B7CCD6] bg-white px-4 py-3 flex items-start gap-2.5">
               <Info className="h-4 w-4 text-[#A75000] shrink-0 mt-0.5" aria-hidden="true" />
-              <div className="space-y-0.5 text-xs">
+              <div className="space-y-0.5">
                 <div className="font-semibold uppercase tracking-wider text-[11px] text-[#A75000]">
                   ISSDC Search Disclaimer
                 </div>
-                <p className="text-[#2C3E4A] leading-relaxed">
+                <p className="text-sm text-[#2C3E4A] leading-relaxed">
                   This portal only provides a target-resolved search interface over public metadata. All UVIT Level 2 data products remain hosted and served exclusively by{' '}
                   <a
                     href={ISSDC_DATA_BASE}
@@ -534,12 +535,12 @@ export default function App() {
               Level 2 Guide
             </a>
             <a
-              href="https://arxiv.org/html/2504.00982v1"
+              href="https://doi.org/10.1007/s12036-025-10069-5"
               target="_blank"
               rel="noopener noreferrer"
               className="text-[#00617E] hover:underline transition-colors"
             >
-              DR v7 Paper (arXiv:2504.00982v1)
+              DR v7 Paper (J. Astrophys. Astron. 46, 41)
             </a>
             <a
               href={ISSDC_METADATA_URL}
