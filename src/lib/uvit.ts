@@ -90,9 +90,11 @@ export interface UvitFilterSpec {
   code: string;
   channel: 'FUV' | 'NUV' | 'VIS';
   slot: string;
+  oldName: string;
+  newName: string | null;
   name: string;
-  lambdaEffNm: number;
-  bandwidthNm: number;
+  lambdaEffNm: number | null;
+  bandwidthNm: number | null;
   notes: string;
 }
 
@@ -101,23 +103,25 @@ export const ISSDC_METADATA_URL = 'https://data.issdc.gov.in/as1/meta_data/uvit.
 export const SESAME_BASE_URL = 'https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/SNV?';
 
 export const UVIT_FILTER_SPECS: UvitFilterSpec[] = [
-  { code: 'FUV-F1', channel: 'FUV', slot: 'F1', name: 'F148W (CaF2)', lambdaEffNm: 148.1, bandwidthNm: 50.0, notes: 'Broadband far-UV' },
-  { code: 'FUV-F2', channel: 'FUV', slot: 'F2', name: 'F154W (BaF2)', lambdaEffNm: 154.1, bandwidthNm: 38.0, notes: 'Suppresses geocoronal O I 130.4 nm' },
-  { code: 'FUV-F3', channel: 'FUV', slot: 'F3', name: 'F169M (Sapphire)', lambdaEffNm: 160.8, bandwidthNm: 29.0, notes: 'Medium-band far-UV' },
-  { code: 'FUV-F4', channel: 'FUV', slot: 'F4', name: 'F148Wa (CaF2-2)', lambdaEffNm: 148.5, bandwidthNm: 50.0, notes: 'Secondary CaF2 broadband' },
-  { code: 'FUV-F5', channel: 'FUV', slot: 'F5', name: 'F172M (Silica)', lambdaEffNm: 171.7, bandwidthNm: 12.5, notes: 'Long-wavelength FUV passband' },
-  { code: 'FUV-F6', channel: 'FUV', slot: 'F6', name: 'FUV Grating 1', lambdaEffNm: 155.0, bandwidthNm: 55.0, notes: 'Slitless spectroscopy (dispersed)' },
-  { code: 'FUV-F7', channel: 'FUV', slot: 'F7', name: 'FUV Grating 2', lambdaEffNm: 155.0, bandwidthNm: 55.0, notes: 'Orthogonal slitless grating' },
-  { code: 'NUV-F1', channel: 'NUV', slot: 'F1', name: 'N242W (Silica)', lambdaEffNm: 241.8, bandwidthNm: 78.5, notes: 'Broadband near-UV' },
-  { code: 'NUV-F2', channel: 'NUV', slot: 'F2', name: 'N219M (NUVB15)', lambdaEffNm: 219.6, bandwidthNm: 27.0, notes: '2175 Å dust bump band' },
-  { code: 'NUV-F3', channel: 'NUV', slot: 'F3', name: 'N245M (NUVB13)', lambdaEffNm: 244.7, bandwidthNm: 28.0, notes: 'Medium-band near-UV' },
-  { code: 'NUV-F4', channel: 'NUV', slot: 'F4', name: 'NUV Grating', lambdaEffNm: 250.0, bandwidthNm: 100.0, notes: 'Slitless NUV spectroscopy' },
-  { code: 'NUV-F5', channel: 'NUV', slot: 'F5', name: 'N263M (NUVB4)', lambdaEffNm: 263.2, bandwidthNm: 27.5, notes: 'Medium-band near-UV' },
-  { code: 'NUV-F6', channel: 'NUV', slot: 'F6', name: 'N279N (NUVN2)', lambdaEffNm: 279.2, bandwidthNm: 9.0, notes: 'Mg II narrowband' },
-  { code: 'VIS-F1', channel: 'VIS', slot: 'F1', name: 'VIS3 (V461W)', lambdaEffNm: 461.4, bandwidthNm: 40.0, notes: 'Aspect tracking optical band' },
-  { code: 'VIS-F2', channel: 'VIS', slot: 'F2', name: 'VIS2 (V391M)', lambdaEffNm: 391.3, bandwidthNm: 28.0, notes: 'Primary drift-tracking band' },
-  { code: 'VIS-F3', channel: 'VIS', slot: 'F3', name: 'VIS1 (V347M)', lambdaEffNm: 346.6, bandwidthNm: 37.0, notes: 'U-band optical tracking' },
-  { code: 'VIS-F4', channel: 'VIS', slot: 'F4', name: 'Neutral Density', lambdaEffNm: 420.0, bandwidthNm: 180.0, notes: 'Attenuated bright-star tracking' },
+  { code: 'FUV-F1', channel: 'FUV', slot: 'F1', oldName: 'CaF2-1', newName: 'F148W', name: 'F148W (CaF2-1)', lambdaEffNm: 148.1, bandwidthNm: 50.0, notes: 'Broadband far-UV' },
+  { code: 'FUV-F2', channel: 'FUV', slot: 'F2', oldName: 'BaF2', newName: 'F154W', name: 'F154W (BaF2)', lambdaEffNm: 154.1, bandwidthNm: 38.0, notes: 'Suppresses geocoronal O I 130.4 nm' },
+  { code: 'FUV-F3', channel: 'FUV', slot: 'F3', oldName: 'Sapphire', newName: 'F169M', name: 'F169M (Sapphire)', lambdaEffNm: 160.8, bandwidthNm: 29.0, notes: 'Medium-band far-UV' },
+  { code: 'FUV-F4', channel: 'FUV', slot: 'F4', oldName: 'Grating-1', newName: null, name: 'Grating-1', lambdaEffNm: null, bandwidthNm: null, notes: 'Slitless spectroscopy (dispersed)' },
+  { code: 'FUV-F5', channel: 'FUV', slot: 'F5', oldName: 'Silica', newName: 'F172M', name: 'F172M (Silica)', lambdaEffNm: 171.7, bandwidthNm: 12.5, notes: 'Long-wavelength FUV passband' },
+  { code: 'FUV-F6', channel: 'FUV', slot: 'F6', oldName: 'Grating-2', newName: null, name: 'Grating-2', lambdaEffNm: null, bandwidthNm: null, notes: 'Orthogonal slitless FUV grating' },
+  { code: 'FUV-F7', channel: 'FUV', slot: 'F7', oldName: 'CaF2-2', newName: 'F148Wa', name: 'F148Wa (CaF2-2)', lambdaEffNm: 148.5, bandwidthNm: 50.0, notes: 'Secondary CaF2 broadband' },
+  { code: 'NUV-F1', channel: 'NUV', slot: 'F1', oldName: 'Silica-1', newName: 'N242W', name: 'N242W (Silica-1)', lambdaEffNm: 241.8, bandwidthNm: 78.5, notes: 'Broadband near-UV' },
+  { code: 'NUV-F2', channel: 'NUV', slot: 'F2', oldName: 'NUVB15', newName: 'N219M', name: 'N219M (NUVB15)', lambdaEffNm: 219.6, bandwidthNm: 27.0, notes: '2175 Å dust bump band' },
+  { code: 'NUV-F3', channel: 'NUV', slot: 'F3', oldName: 'NUVB13', newName: 'N245M', name: 'N245M (NUVB13)', lambdaEffNm: 244.7, bandwidthNm: 28.0, notes: 'Medium-band near-UV' },
+  { code: 'NUV-F4', channel: 'NUV', slot: 'F4', oldName: 'Grating', newName: null, name: 'Grating', lambdaEffNm: null, bandwidthNm: null, notes: 'Slitless NUV spectroscopy' },
+  { code: 'NUV-F5', channel: 'NUV', slot: 'F5', oldName: 'NUVB4', newName: 'N263M', name: 'N263M (NUVB4)', lambdaEffNm: 263.2, bandwidthNm: 27.5, notes: 'Medium-band near-UV' },
+  { code: 'NUV-F6', channel: 'NUV', slot: 'F6', oldName: 'NUVN2', newName: 'N279N', name: 'N279N (NUVN2)', lambdaEffNm: 279.2, bandwidthNm: 9.0, notes: 'Mg II narrowband' },
+  { code: 'NUV-F7', channel: 'NUV', slot: 'F7', oldName: 'Silica-2', newName: 'N242Wa', name: 'N242Wa (Silica-2)', lambdaEffNm: 241.8, bandwidthNm: 78.5, notes: 'Secondary Silica broadband' },
+  { code: 'VIS-F1', channel: 'VIS', slot: 'F1', oldName: 'VIS3', newName: 'V461W', name: 'V461W (VIS3)', lambdaEffNm: 461.4, bandwidthNm: 40.0, notes: 'Aspect tracking optical band' },
+  { code: 'VIS-F2', channel: 'VIS', slot: 'F2', oldName: 'VIS2', newName: 'V391M', name: 'V391M (VIS2)', lambdaEffNm: 391.3, bandwidthNm: 28.0, notes: 'Primary drift-tracking band' },
+  { code: 'VIS-F3', channel: 'VIS', slot: 'F3', oldName: 'VIS1', newName: 'V347M', name: 'V347M (VIS1)', lambdaEffNm: 346.6, bandwidthNm: 37.0, notes: 'U-band optical tracking' },
+  { code: 'VIS-F4', channel: 'VIS', slot: 'F4', oldName: 'ND1', newName: 'V435ND', name: 'V435ND (ND1)', lambdaEffNm: null, bandwidthNm: null, notes: 'Neutral density attenuation (bright-star tracking)' },
+  { code: 'VIS-F5', channel: 'VIS', slot: 'F5', oldName: 'BK7', newName: 'V420W', name: 'V420W (BK7)', lambdaEffNm: 420.0, bandwidthNm: 180.0, notes: 'Broadband optical aspect tracking' },
 ];
 
 const LOCAL_TARGET_ALIASES: Record<string, { canonicalName: string; ra: number; dec: number; objectType: string }> = {

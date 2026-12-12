@@ -7,8 +7,9 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { BookOpen, ExternalLink, Info } from 'lucide-react';
 import { BatchQueueModal } from './components/BatchQueueModal';
 import { FilterBar } from './components/FilterBar';
-import { Header } from './components/Header';
+import { Header, type PortalView } from './components/Header';
 import { InspectorDrawer } from './components/InspectorDrawer';
+import { Level2Guide } from './components/Level2Guide';
 import { ObservationTable } from './components/ObservationTable';
 import { SkyMap } from './components/SkyMap';
 import {
@@ -56,6 +57,17 @@ export default function App() {
 
   const [selectedObs, setSelectedObs] = useState<UvitObservation | null>(null);
   const [queueModalOpen, setQueueModalOpen] = useState(false);
+  const [activeView, setActiveView] = useState<PortalView>(() =>
+    typeof window !== 'undefined' && window.location.hash === '#guide' ? 'guide' : 'catalog'
+  );
+
+  useEffect(() => {
+    const onHashChange = () => {
+      setActiveView(window.location.hash === '#guide' ? 'guide' : 'catalog');
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
 
   const [queuedFiles, setQueuedFiles] = useState<QueuedFile[]>(() => {
     try {
@@ -289,19 +301,33 @@ export default function App() {
     });
   };
 
-  const scrollToTop = () => {
+  const selectView = (view: PortalView) => {
+    setActiveView(view);
+    if (view === 'guide') {
+      setSelectedObs(null);
+      if (window.location.hash !== '#guide') {
+        window.location.hash = '#guide';
+      }
+    } else if (window.location.hash === '#guide') {
+      window.location.hash = '#top';
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   return (
     <div id="top" className="min-h-screen flex flex-col mast-canvas-bg text-[#141E26]">
       <Header
+        activeView={activeView}
         queueCount={queuedFiles.length}
-        onScrollToTop={scrollToTop}
+        onSelectView={selectView}
         onOpenQueueModal={() => setQueueModalOpen(true)}
       />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 space-y-5">
+        {activeView === 'guide' ? (
+          <Level2Guide onBackToCatalog={() => selectView('catalog')} />
+        ) : (
+          <>
         {/* Intro + 4-Cell Telemetry Strip */}
         <section className="space-y-4">
           <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
@@ -324,7 +350,7 @@ export default function App() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
-            <div className="lg:col-span-7 border border-[#8CB9CB] border-l-4 border-l-[#00617E] bg-[#EBF3F7] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="lg:col-span-7 border border-[#8CB9CB] bg-[#EBF3F7] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="space-y-1">
                 <div className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[#00617E]">
                   <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
@@ -334,15 +360,24 @@ export default function App() {
                   <strong>UVIT Data Release version 7: Regenerated high-level UVIT data products</strong> (Joseph et al., arXiv:2504.00982v1) — data release paper describing UVIT Level 2 Data Release version 7 and explaining the <strong>UVIT Level 2 pipeline version 7</strong>.
                 </p>
               </div>
-              <a
-                href="https://arxiv.org/html/2504.00982v1"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 bg-[#00617E] px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#004A61] transition-colors whitespace-nowrap shrink-0"
-              >
-                <span>Read DR v7 Paper</span>
-                <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
-              </a>
+              <div className="flex flex-wrap sm:flex-col items-stretch gap-1.5 shrink-0">
+                <a
+                  href="https://arxiv.org/html/2504.00982v1"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-1.5 bg-[#00617E] px-3.5 py-2 text-xs font-semibold uppercase tracking-wider text-white hover:bg-[#004A61] transition-colors whitespace-nowrap"
+                >
+                  <span>Read DR v7 Paper</span>
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+                <button
+                  type="button"
+                  onClick={() => selectView('guide')}
+                  className="inline-flex items-center justify-center border border-[#00617E] bg-white px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-[#00617E] hover:bg-[#F7FBFD] transition-colors whitespace-nowrap cursor-pointer"
+                >
+                  Open Level 2 Guide
+                </button>
+              </div>
             </div>
 
             <div className="lg:col-span-5 border border-[#B7CCD6] bg-white px-4 py-3 flex items-start gap-2.5">
@@ -447,7 +482,6 @@ export default function App() {
                 queuedObsIds={queuedObsIds}
                 cone={criteria.cone}
                 onSelectObservation={setSelectedObs}
-                onConeCenterFromSky={handleConeCenter}
               />
 
               <ObservationTable
@@ -475,6 +509,8 @@ export default function App() {
             </div>
           </div>
         )}
+          </>
+        )}
       </main>
 
       <footer className="border-t border-[#B7CCD6] bg-white py-5 px-4 sm:px-6 text-xs text-[#4A6270]">
@@ -482,7 +518,17 @@ export default function App() {
           <div>
             UVIT Data Discovery Portal — search interface for AstroSat UVIT Level 2 products hosted at the Indian Space Science Data Centre (ISSDC); target resolution via CDS Sesame (SIMBAD/NED).
           </div>
-          <div className="flex items-center gap-4 font-mono">
+          <div className="flex flex-wrap items-center gap-4 font-mono">
+            <a
+              href="#guide"
+              onClick={(e) => {
+                e.preventDefault();
+                selectView('guide');
+              }}
+              className="text-[#00617E] hover:underline transition-colors"
+            >
+              Level 2 Guide
+            </a>
             <a
               href="https://arxiv.org/html/2504.00982v1"
               target="_blank"

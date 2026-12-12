@@ -22,7 +22,6 @@ interface SkyMapProps {
   queuedObsIds: Set<string>;
   cone: ConeSearch | null;
   onSelectObservation: (obs: UvitObservation) => void;
-  onConeCenterFromSky: (ra: number, dec: number) => void;
 }
 
 type CoordFrame = 'galactic' | 'equatorial';
@@ -96,7 +95,6 @@ export const SkyMap: React.FC<SkyMapProps> = ({
   queuedObsIds,
   cone,
   onSelectObservation,
-  onConeCenterFromSky,
 }) => {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -112,7 +110,6 @@ export const SkyMap: React.FC<SkyMapProps> = ({
     px: number;
     py: number;
   } | null>(null);
-  const [clickMode, setClickMode] = useState<'inspect' | 'cone'>('inspect');
   const [canvasSize, setCanvasSize] = useState({ width: 920, height: 390 });
 
   const projected = useMemo<ProjectedPoint[]>(() => {
@@ -515,32 +512,7 @@ export const SkyMap: React.FC<SkyMapProps> = ({
     setHoveredPoint(best ? { pt: best.pt, px: best.px, py: best.py } : null);
   };
 
-  const handleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (clickMode === 'cone' || e.shiftKey) {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const rect = canvas.getBoundingClientRect();
-      const { nx, ny } = fromPixel(
-        e.clientX - rect.left,
-        e.clientY - rect.top,
-        canvasSize.width,
-        canvasSize.height
-      );
-      if (frame === 'galactic') {
-        const gal = unprojectGalacticAitoff(nx, ny);
-        if (gal) {
-          const eq = galacticToEquatorial(gal.l, gal.b);
-          onConeCenterFromSky(Number(eq.ra.toFixed(4)), Number(eq.dec.toFixed(4)));
-        }
-      } else {
-        const eq = unprojectAitoff(nx, ny);
-        if (eq) {
-          onConeCenterFromSky(Number(eq.ra.toFixed(4)), Number(eq.dec.toFixed(4)));
-        }
-      }
-      return;
-    }
-
+  const handleClick = () => {
     if (hoveredPoint) {
       onSelectObservation(hoveredPoint.pt.obs);
     }
@@ -599,37 +571,6 @@ export const SkyMap: React.FC<SkyMapProps> = ({
               Equatorial (J2000)
             </button>
           </div>
-
-          <div
-            role="group"
-            aria-label="Canvas click behavior"
-            className="inline-flex border border-[#4D6874] bg-white text-xs divide-x divide-[#4D6874]"
-          >
-            <button
-              type="button"
-              onClick={() => setClickMode('inspect')}
-              aria-pressed={clickMode === 'inspect'}
-              className={`px-2 py-1 transition-colors cursor-pointer whitespace-nowrap ${
-                clickMode === 'inspect'
-                  ? 'bg-[#CFE5EE] text-[#004A61] font-semibold'
-                  : 'text-[#3D5563] hover:bg-[#F2F7FA]'
-              }`}
-            >
-              Click: Inspect
-            </button>
-            <button
-              type="button"
-              onClick={() => setClickMode('cone')}
-              aria-pressed={clickMode === 'cone'}
-              className={`px-2 py-1 transition-colors cursor-pointer whitespace-nowrap ${
-                clickMode === 'cone'
-                  ? 'bg-[#CFE5EE] text-[#004A61] font-semibold'
-                  : 'text-[#3D5563] hover:bg-[#F2F7FA]'
-              }`}
-            >
-              Click: Cone Center
-            </button>
-          </div>
         </div>
       </div>
 
@@ -638,7 +579,7 @@ export const SkyMap: React.FC<SkyMapProps> = ({
           ref={canvasRef}
           data-testid="sky-map-canvas"
           style={{ width: `${canvasSize.width}px`, height: `${canvasSize.height}px` }}
-          className="block w-full cursor-crosshair"
+          className={`block w-full ${hoveredPoint ? 'cursor-pointer' : 'cursor-crosshair'}`}
           onMouseMove={handleMouseMove}
           onMouseLeave={() => {
             setHoverCoord(null);
@@ -730,9 +671,7 @@ export const SkyMap: React.FC<SkyMapProps> = ({
           )
         ) : (
           <span className="text-[#4A6270]">
-            {clickMode === 'cone'
-              ? 'Click anywhere inside the sky ellipse to center cone search'
-              : 'Hover sky for Galactic & J2000 coords · Click pointing to inspect'}
+            Hover sky for Galactic &amp; J2000 coordinates
           </span>
         )}
         <span className="text-[#4A6270]">

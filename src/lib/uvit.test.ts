@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  UVIT_FILTER_SPECS,
   angularSeparationDeg,
   buildIssdcDownloadUrl,
   equatorialToGalactic,
@@ -295,3 +296,28 @@ test('script and CSV export include only Level 2 URLs and MD5 checksums', () => 
   assert.match(csv, /level2_url/);
   assert.doesNotMatch(csv, /level1_url/);
 });
+
+test('UVIT_FILTER_SPECS matches canonical Curvit filter slot assignments', () => {
+  assert.equal(UVIT_FILTER_SPECS.length, 19);
+  const byCode = new Map(UVIT_FILTER_SPECS.map((spec) => [spec.code, spec]));
+
+  assert.equal(byCode.get('FUV-F1')?.oldName, 'CaF2-1');
+  assert.equal(byCode.get('FUV-F1')?.newName, 'F148W');
+  assert.equal(byCode.get('FUV-F4')?.oldName, 'Grating-1');
+  assert.equal(byCode.get('FUV-F4')?.newName, null);
+  assert.equal(byCode.get('FUV-F6')?.oldName, 'Grating-2');
+  assert.equal(byCode.get('FUV-F6')?.newName, null);
+  assert.equal(byCode.get('FUV-F7')?.oldName, 'CaF2-2');
+  assert.equal(byCode.get('FUV-F7')?.newName, 'F148Wa');
+
+  assert.equal(byCode.get('NUV-F4')?.oldName, 'Grating');
+  assert.equal(byCode.get('NUV-F4')?.newName, null);
+  assert.equal(byCode.get('NUV-F7')?.oldName, 'Silica-2');
+  assert.equal(byCode.get('NUV-F7')?.newName, 'N242Wa');
+
+  assert.equal(byCode.get('VIS-F4')?.oldName, 'ND1');
+  assert.equal(byCode.get('VIS-F4')?.newName, 'V435ND');
+  assert.equal(byCode.get('VIS-F5')?.oldName, 'BK7');
+  assert.equal(byCode.get('VIS-F5')?.newName, 'V420W');
+});
+

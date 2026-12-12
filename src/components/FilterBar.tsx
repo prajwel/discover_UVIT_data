@@ -301,7 +301,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         {/* Filter Wheel Code */}
         <div className="space-y-1.5 border-t border-[#D1E0E7] pt-4">
           <label htmlFor="uvit-filter-select" className="block text-xs font-semibold text-[#00617E]">
-            Optical Element=
+            Optical Element
           </label>
           <select
             id="uvit-filter-select"
@@ -312,7 +312,8 @@ export const FilterBar: React.FC<FilterBarProps> = ({
             <option value="ALL">All Filter Passbands</option>
             {UVIT_FILTER_SPECS.map((spec) => (
               <option key={spec.code} value={spec.code}>
-                {spec.code} · {spec.name} ({spec.lambdaEffNm} nm)
+                {spec.code} · {spec.name}
+                {spec.lambdaEffNm !== null ? ` (${spec.lambdaEffNm} nm)` : ''}
               </option>
             ))}
           </select>
@@ -321,7 +322,7 @@ export const FilterBar: React.FC<FilterBarProps> = ({
         {/* Observation Year */}
         <div className="space-y-1.5 border-t border-[#D1E0E7] pt-4">
           <label htmlFor="uvit-year-select" className="block text-xs font-semibold text-[#00617E]">
-            Observation Year=
+            Observation Year
           </label>
           <select
             id="uvit-year-select"
