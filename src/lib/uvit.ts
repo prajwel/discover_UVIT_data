@@ -117,11 +117,11 @@ export const UVIT_FILTER_SPECS: UvitFilterSpec[] = [
   { code: 'NUV-F5', channel: 'NUV', slot: 'F5', oldName: 'NUVB4', newName: 'N263M', name: 'N263M (NUVB4)', lambdaEffNm: 263.2, bandwidthNm: 27.5, notes: 'Medium-band near-UV' },
   { code: 'NUV-F6', channel: 'NUV', slot: 'F6', oldName: 'NUVN2', newName: 'N279N', name: 'N279N (NUVN2)', lambdaEffNm: 279.2, bandwidthNm: 9.0, notes: 'Mg II narrowband' },
   { code: 'NUV-F7', channel: 'NUV', slot: 'F7', oldName: 'Silica-2', newName: 'N242Wa', name: 'N242Wa (Silica-2)', lambdaEffNm: 241.8, bandwidthNm: 78.5, notes: 'Secondary Silica broadband' },
-  { code: 'VIS-F1', channel: 'VIS', slot: 'F1', oldName: 'VIS3', newName: 'V461W', name: 'V461W (VIS3)', lambdaEffNm: 461.4, bandwidthNm: 40.0, notes: 'Aspect tracking optical band' },
-  { code: 'VIS-F2', channel: 'VIS', slot: 'F2', oldName: 'VIS2', newName: 'V391M', name: 'V391M (VIS2)', lambdaEffNm: 391.3, bandwidthNm: 28.0, notes: 'Primary drift-tracking band' },
-  { code: 'VIS-F3', channel: 'VIS', slot: 'F3', oldName: 'VIS1', newName: 'V347M', name: 'V347M (VIS1)', lambdaEffNm: 346.6, bandwidthNm: 37.0, notes: 'U-band optical tracking' },
-  { code: 'VIS-F4', channel: 'VIS', slot: 'F4', oldName: 'ND1', newName: 'V435ND', name: 'V435ND (ND1)', lambdaEffNm: null, bandwidthNm: null, notes: 'Neutral density attenuation (bright-star tracking)' },
-  { code: 'VIS-F5', channel: 'VIS', slot: 'F5', oldName: 'BK7', newName: 'V420W', name: 'V420W (BK7)', lambdaEffNm: 420.0, bandwidthNm: 180.0, notes: 'Broadband optical aspect tracking' },
+  { code: 'VIS-F1', channel: 'VIS', slot: 'F1', oldName: 'VIS3', newName: 'V461W', name: 'V461W (VIS3)', lambdaEffNm: 461.4, bandwidthNm: 130.0, notes: 'Aspect tracking optical band' },
+  { code: 'VIS-F2', channel: 'VIS', slot: 'F2', oldName: 'VIS2', newName: 'V391M', name: 'V391M (VIS2)', lambdaEffNm: 390.9, bandwidthNm: 40.0, notes: 'Primary drift-tracking band' },
+  { code: 'VIS-F3', channel: 'VIS', slot: 'F3', oldName: 'VIS1', newName: 'V347M', name: 'V347M (VIS1)', lambdaEffNm: 346.6, bandwidthNm: 40.0, notes: 'U-band optical tracking' },
+  { code: 'VIS-F4', channel: 'VIS', slot: 'F4', oldName: 'ND1', newName: 'V435ND', name: 'V435ND (ND1)', lambdaEffNm: 435.4, bandwidthNm: 220.0, notes: 'Neutral density attenuation (bright-star tracking)' },
+  { code: 'VIS-F5', channel: 'VIS', slot: 'F5', oldName: 'BK7', newName: 'V420W', name: 'V420W (BK7)', lambdaEffNm: 420.0, bandwidthNm: 220.0, notes: 'Broadband optical aspect tracking' },
 ];
 
 const LOCAL_TARGET_ALIASES: Record<string, { canonicalName: string; ra: number; dec: number; objectType: string }> = {

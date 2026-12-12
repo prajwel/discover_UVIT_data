@@ -264,11 +264,11 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
         </div>
       </section>
 
-      {/* Section 3: Filter Wheels & Fixed Plate Scales */}
+      {/* Section 3: Filters & Plate Scales */}
       <section id="guide-filters" className="scroll-mt-20 border border-[#9BB4C0] bg-white p-5 sm:p-6 space-y-5">
         <div className="border-b border-[#D1E0E7] pb-3">
           <h2 className="font-display text-xl font-bold tracking-wide text-[#141E26]">
-            3. Filter Wheel Assignments &amp; Plate Scales
+            3. Filters &amp; Plate Scales
           </h2>
           <p className="mt-1 text-xs text-[#4A6270]">
             FITS headers record both legacy (<code className="font-mono text-[#141E26]">FILNAMEO</code>) and standard (<code className="font-mono text-[#141E26]">FILNAMEN</code>) filter names.
@@ -283,7 +283,7 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
                 <th className="px-3 py-2 font-mono font-semibold">Channel</th>
                 <th className="px-3 py-2 font-mono font-semibold">Old Name (FILNAMEO)</th>
                 <th className="px-3 py-2 font-mono font-semibold">New Name (FILNAMEN)</th>
-                <th className="px-3 py-2 font-mono font-semibold text-right">λ_eff</th>
+                <th className="px-3 py-2 font-mono font-semibold text-right">λ_mean</th>
                 <th className="px-3 py-2 font-mono font-semibold text-right">Δλ</th>
               </tr>
             </thead>

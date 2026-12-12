@@ -315,9 +315,19 @@ test('UVIT_FILTER_SPECS matches canonical Curvit filter slot assignments', () =>
   assert.equal(byCode.get('NUV-F7')?.oldName, 'Silica-2');
   assert.equal(byCode.get('NUV-F7')?.newName, 'N242Wa');
 
+  assert.equal(byCode.get('VIS-F1')?.lambdaEffNm, 461.4);
+  assert.equal(byCode.get('VIS-F1')?.bandwidthNm, 130.0);
+  assert.equal(byCode.get('VIS-F2')?.lambdaEffNm, 390.9);
+  assert.equal(byCode.get('VIS-F2')?.bandwidthNm, 40.0);
+  assert.equal(byCode.get('VIS-F3')?.lambdaEffNm, 346.6);
+  assert.equal(byCode.get('VIS-F3')?.bandwidthNm, 40.0);
   assert.equal(byCode.get('VIS-F4')?.oldName, 'ND1');
   assert.equal(byCode.get('VIS-F4')?.newName, 'V435ND');
+  assert.equal(byCode.get('VIS-F4')?.lambdaEffNm, 435.4);
+  assert.equal(byCode.get('VIS-F4')?.bandwidthNm, 220.0);
   assert.equal(byCode.get('VIS-F5')?.oldName, 'BK7');
   assert.equal(byCode.get('VIS-F5')?.newName, 'V420W');
+  assert.equal(byCode.get('VIS-F5')?.lambdaEffNm, 420.0);
+  assert.equal(byCode.get('VIS-F5')?.bandwidthNm, 220.0);
 });
 
