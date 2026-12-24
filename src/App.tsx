@@ -16,7 +16,6 @@ import {
   ArchivePayload,
   FilterCriteria,
   ISSDC_DATA_BASE,
-  ISSDC_METADATA_URL,
   QueuedFile,
   ResolvedTarget,
   SortDirection,
@@ -541,22 +540,6 @@ export default function App() {
               className="text-[#00617E] hover:underline transition-colors"
             >
               DR v7 Paper (J. Astrophys. Astron. 46, 41)
-            </a>
-            <a
-              href={ISSDC_METADATA_URL}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#00617E] hover:underline transition-colors"
-            >
-              uvit.json
-            </a>
-            <a
-              href={ISSDC_DATA_BASE}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[#00617E] hover:underline transition-colors"
-            >
-              data/uvit/
             </a>
           </div>
         </div>

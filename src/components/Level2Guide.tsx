@@ -798,7 +798,7 @@ export const Level2Guide: React.FC<Level2GuideProps> = ({ onBackToCatalog }) => 
 
         <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#D1E0E7] pt-3 text-xs text-[#4A6270]">
           <span>
-            Portal note: this site provides metadata search and discovery over ISSDC&apos;s public <code className="font-mono">uvit.json</code> index.
+            Portal note: this site provides metadata search and discovery over ISSDC&apos;s public <code className="font-mono">meta_data/uvit/</code> index.
           </span>
           <div className="flex flex-wrap items-center gap-4 font-mono">
             <a

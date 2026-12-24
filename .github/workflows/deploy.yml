@@ -36,11 +36,26 @@ jobs:
             npm install --legacy-peer-deps
           fi
 
-      - name: Sync latest ISSDC uvit.json (non-fatal)
+      - name: Sync latest ISSDC metadata parts (non-fatal)
         run: |
-          curl -fsSL https://data.issdc.gov.in/as1/meta_data/uvit.json -o /tmp/uvit.json || true
-          if [ -s /tmp/uvit.json ]; then
-            node scripts/sync-uvit.mjs /tmp/uvit.json public/uvit-archive.json
+          META_BASE="https://data.issdc.gov.in/as1/meta_data/uvit/"
+          PARTS_DIR="/tmp/uvit-parts"
+          rm -rf "$PARTS_DIR" && mkdir -p "$PARTS_DIR"
+          PARTS="$(curl -fsSL "$META_BASE" | grep -oE 'uvit-part-[0-9]+\.json' | sort -u || true)"
+          if [ -n "$PARTS" ]; then
+            OK=1
+            for f in $PARTS; do
+              if ! curl -fsSL "${META_BASE}${f}" -o "${PARTS_DIR}/${f}" || [ ! -s "${PARTS_DIR}/${f}" ]; then
+                echo "Warning: failed to download ${f}; keeping existing catalog."
+                OK=0
+                break
+              fi
+            done
+            if [ "$OK" -eq 1 ]; then
+              node scripts/sync-uvit.mjs "$PARTS_DIR" public/uvit-archive.json
+            fi
+          else
+            echo "Warning: no uvit-part-*.json files found at ${META_BASE}; keeping existing catalog."
           fi
 
       - name: Build static site

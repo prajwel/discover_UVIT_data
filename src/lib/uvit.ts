@@ -99,7 +99,7 @@ export interface UvitFilterSpec {
 }
 
 export const ISSDC_DATA_BASE = 'https://data.issdc.gov.in/as1/data/uvit/';
-export const ISSDC_METADATA_URL = 'https://data.issdc.gov.in/as1/meta_data/uvit.json';
+export const ISSDC_METADATA_URL = 'https://data.issdc.gov.in/as1/meta_data/uvit/';
 export const SESAME_BASE_URL = 'https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/SNV?';
 
 export const UVIT_FILTER_SPECS: UvitFilterSpec[] = [
@@ -266,7 +266,9 @@ export function extractFilterCodes(modesStr: string): string[] {
   return [...codes];
 }
 
-export function normalizeUvitJson(input: unknown): ArchivePayload {
+export function normalizeUvitJson(input: unknown, options: { nowMs?: number } = {}): ArchivePayload {
+  const nowMs = options.nowMs ?? Date.now();
+
   if (
     input &&
     typeof input === 'object' &&
@@ -275,7 +277,7 @@ export function normalizeUvitJson(input: unknown): ArchivePayload {
   ) {
     const payload = input as ArchivePayload;
     return {
-      generatedAt: payload.generatedAt || new Date().toISOString(),
+      generatedAt: payload.generatedAt || new Date(nowMs).toISOString(),
       sourceUrl: payload.sourceUrl || ISSDC_METADATA_URL,
       count: payload.observations.length,
       observations: payload.observations,
@@ -301,6 +303,12 @@ export function normalizeUvitJson(input: unknown): ArchivePayload {
     const fd = pd.File_Details || {};
     const oid = String(id.observation_id || '').trim();
     if (!oid) continue;
+
+    const rel = String(fd.release_date_time?.$date || '');
+    if (rel) {
+      const relMs = Date.parse(rel);
+      if (Number.isFinite(relMs) && relMs > nowMs) continue;
+    }
 
     const modeDetails: Record<string, UvitModeDetail> = {};
     for (const [k, v] of Object.entries(obs.Mode || {})) {
@@ -331,14 +339,14 @@ export function normalizeUvitJson(input: unknown): ArchivePayload {
         md5: String(r.md5sum || fd.md5_checksum || ''),
         ver: String(fd.version || ''),
         sw: String(proc.used_software_version || ''),
-        rel: String(fd.release_date_time?.$date || ''),
+        rel,
       },
     });
   }
 
   const observations = [...byObs.values()].sort((a, b) => b.t0.localeCompare(a.t0));
   return {
-    generatedAt: new Date().toISOString(),
+    generatedAt: new Date(nowMs).toISOString(),
     sourceUrl: ISSDC_METADATA_URL,
     count: observations.length,
     observations,

@@ -129,12 +129,24 @@ test('buildIssdcDownloadUrl strips leading uvit/ prefix cleanly', () => {
 test('normalizeUvitJson ingests only Level2 records', () => {
   const res = normalizeUvitJson(SAMPLE_RAW);
   assert.equal(res.count, 1);
+  assert.equal(res.sourceUrl, 'https://data.issdc.gov.in/as1/meta_data/uvit/');
   const obs = res.observations[0];
   assert.equal(obs.id, 'G05_083T03_9000000462');
   assert.equal(obs.l2?.fn, 'LEVL2AS1UVT20160519G05_083T03_9000000462.tar_V9.7.gz');
   assert.equal(obs.l2Time.fuv_in_seconds, 4364);
   assert.equal(obs.modes['FUV-PC00F1']?.exp_time_in_seconds, 2801);
   assert.equal('l1' in obs, false);
+});
+
+test('normalizeUvitJson excludes Level2 records with future release_date_time', () => {
+  const futureRecord = structuredClone(SAMPLE_RAW[1]);
+  futureRecord.label.Product_Details.Identification_Details.observation_id = 'A13_999T01_9000009999';
+  futureRecord.label.Product_Details.File_Details.release_date_time.$date = '2027-09-21T11:21:41Z';
+  const res = normalizeUvitJson([...SAMPLE_RAW, futureRecord], {
+    nowMs: Date.parse('2026-12-24T00:00:00Z'),
+  });
+  assert.equal(res.count, 1);
+  assert.equal(res.observations[0].id, 'G05_083T03_9000000462');
 });
 
 test('coordinate parsing and formatting handles decimal and sexagesimal', () => {
