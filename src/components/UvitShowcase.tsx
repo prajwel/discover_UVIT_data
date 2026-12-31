@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Pause, Play, Search } from 'lucide-react';
+import { ChevronDown, Pause, Play, Search } from 'lucide-react';
 import {
   MONTAGE_BEATS,
   SHOWCASE_ASSETS,
@@ -66,7 +66,6 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
   const stageRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null);
-  const progressRefs = useRef<Array<HTMLSpanElement | null>>([]);
 
   // Cached GPU-friendly textures keyed by panel index (0..4)
   const texturesRef = useRef<Array<CanvasImageSource | null>>([null, null, null, null, null]);
@@ -170,21 +169,6 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
       }
 
       lastSeamsRef.current = seams;
-
-      // Update active beat progress fill straight on DOM nodes
-      const tMod = ((timeSec % TOTAL_CYCLE_SEC) + TOTAL_CYCLE_SEC) % TOTAL_CYCLE_SEC;
-      let acc = 0;
-      for (let i = 0; i < MONTAGE_BEATS.length; i++) {
-        const dur = MONTAGE_BEATS[i].durationSec;
-        const bar = progressRefs.current[i];
-        if (bar) {
-          let prog = 0;
-          if (tMod >= acc + dur) prog = 1;
-          else if (tMod > acc) prog = (tMod - acc) / dur;
-          bar.style.transform = `scaleX(${prog.toFixed(4)}) translateZ(0)`;
-        }
-        acc += dur;
-      }
     },
     []
   );
@@ -422,7 +406,7 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
 
   return (
     <section
-      aria-label="UVIT Astronomical Montage"
+      aria-label="UVIT montage"
       data-testid="uvit-showcase"
       data-beat-index={activeBeatIdx}
       data-paused={paused ? 'true' : 'false'}
@@ -515,59 +499,6 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
                   </>
                 )}
               </button>
-
-              <div className="flex items-center border border-white/30 bg-[#05090E]/70">
-                <button
-                  type="button"
-                  onClick={() => jumpToBeat(activeBeatIdx - 1)}
-                  aria-label="Previous montage focus"
-                  className="p-1.5 text-white/90 transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                >
-                  <ChevronLeft className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => jumpToBeat(activeBeatIdx + 1)}
-                  aria-label="Next montage focus"
-                  className="border-l border-white/20 p-1.5 text-white/90 transition-colors hover:bg-white/15 hover:text-white cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                >
-                  <ChevronRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </button>
-              </div>
-
-              {/* Continuous cycle progress bars */}
-              <div
-                role="group"
-                aria-label="Montage focus states"
-                className="flex items-center gap-1.5 pl-1"
-              >
-                {MONTAGE_BEATS.map((beat, idx) => {
-                  const active = idx === activeBeatIdx;
-                  return (
-                    <button
-                      key={beat.id}
-                      type="button"
-                      onClick={() => jumpToBeat(idx)}
-                      aria-label={`Focus beat ${idx + 1}: ${beat.label}`}
-                      aria-current={active ? 'true' : undefined}
-                      className="group py-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                    >
-                      <span className="relative block h-[3px] w-5 sm:w-7 overflow-hidden bg-white/30 transition-colors group-hover:bg-white/55">
-                        <span
-                          ref={(el) => {
-                            progressRefs.current[idx] = el;
-                          }}
-                          style={{
-                            transformOrigin: 'left center',
-                            transform: 'scaleX(0) translateZ(0)',
-                          }}
-                          className={`block h-full w-full ${active ? 'bg-white' : 'bg-white/75'}`}
-                        />
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
             </div>
 
             {/* Bottom-right active target / montage readout */}

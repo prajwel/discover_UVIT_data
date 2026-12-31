@@ -181,7 +181,7 @@ export const SHOWCASE_ASSET_LIST: ShowcaseAsset[] = SHOWCASE_PANEL_ORDER.map(
 export const MONTAGE_BEATS: MontageBeat[] = [
   {
     id: 'ensemble',
-    label: 'UVIT Deep-Sky Montage',
+    label: 'UVIT montage',
     caption: 'Cygnus Loop · NGC 1365 · Helix Nebula · Holmberg II · M101',
     weights: [0.19, 0.17, 0.27, 0.16, 0.21],
     durationSec: 6.8,
