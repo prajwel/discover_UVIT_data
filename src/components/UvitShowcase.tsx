@@ -4,7 +4,6 @@ import {
   MONTAGE_BEATS,
   SHOWCASE_ASSETS,
   SHOWCASE_PANEL_ORDER,
-  TOTAL_CYCLE_SEC,
   computeMontageFrames,
   getBeatIndexForAsset,
   normalizeWeights,
@@ -290,7 +289,7 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
 
       dirtyRef.current = false;
       if (!isPaused) {
-        timeSecRef.current = (timeSecRef.current + dt) % TOTAL_CYCLE_SEC;
+        timeSecRef.current += dt;
       }
 
       let targetWeights: [number, number, number, number, number];

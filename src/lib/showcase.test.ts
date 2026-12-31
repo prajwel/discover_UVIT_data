@@ -60,16 +60,39 @@ test('all 5 UVIT assets have distinct montage beats and verified catalog queries
   }
 });
 
-test('sampleBeatWeights stays normalized and continuous across full loop boundary', () => {
-  const nearEnd = sampleBeatWeights(TOTAL_CYCLE_SEC - 0.001).weights;
-  const start = sampleBeatWeights(0).weights;
+test('sampleBeatWeights and computeMontageFrames stay continuous across beat cycle restart', () => {
+  const beforeT = TOTAL_CYCLE_SEC - 0.016;
+  const afterT = TOTAL_CYCLE_SEC + 0.016;
+  const beforeW = sampleBeatWeights(beforeT).weights;
+  const afterW = sampleBeatWeights(afterT).weights;
+  const beforeFrames = computeMontageFrames(beforeT, beforeW, 1440, 460, null);
+  const afterFrames = computeMontageFrames(afterT, afterW, 1440, 460, null);
+
   for (let i = 0; i < 5; i++) {
     assert.ok(
-      Math.abs(nearEnd[i] - start[i]) < 0.02,
-      `Discontinuity at loop boundary for panel ${i}: ${nearEnd[i]} vs ${start[i]}`
+      Math.abs(afterW[i] - beforeW[i]) < 0.002,
+      `Weight jump at cycle restart for panel ${i}: ${beforeW[i]} vs ${afterW[i]}`
+    );
+    assert.ok(
+      Math.abs(afterFrames[i].u0 - beforeFrames[i].u0) < 0.002 &&
+        Math.abs(afterFrames[i].u1 - beforeFrames[i].u1) < 0.002,
+      `Seam jump at cycle restart for panel ${i}`
+    );
+    assert.ok(
+      Math.abs(afterFrames[i].panPxX - beforeFrames[i].panPxX) < 0.5 &&
+        Math.abs(afterFrames[i].panPxY - beforeFrames[i].panPxY) < 0.5,
+      `Pan jump at cycle restart for panel ${i}`
+    );
+    assert.ok(
+      Math.abs(afterFrames[i].scale - beforeFrames[i].scale) < 0.005,
+      `Scale jump at cycle restart for panel ${i}: ${beforeFrames[i].scale} vs ${afterFrames[i].scale}`
+    );
+    assert.ok(
+      Math.abs(afterFrames[i].dimOpacity - beforeFrames[i].dimOpacity) < 0.005,
+      `Dim opacity jump at cycle restart for panel ${i}`
     );
   }
-  const sum = start.reduce((a, b) => a + b, 0);
+  const sum = afterW.reduce((a, b) => a + b, 0);
   assert.ok(Math.abs(sum - 1) < 1e-9);
 });
 
