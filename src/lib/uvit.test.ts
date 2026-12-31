@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  SESAME_MIRROR_URLS,
   UVIT_FILTER_SPECS,
   angularSeparationDeg,
   buildIssdcDownloadUrl,
@@ -22,6 +23,7 @@ import {
   parseSesameResponse,
   projectAitoff,
   projectGalacticAitoff,
+  resolveTargetName,
   sortObservations,
   unprojectAitoff,
   unprojectGalacticAitoff,
@@ -283,6 +285,40 @@ test('parseSesameResponse parses SIMBAD/NED coordinates and canonical names', ()
   assert.ok(Math.abs(resolved.dec - 41.26875) < 1e-6);
 
   assert.equal(parseSesameResponse('# NOPE\n! *** NNNothing found ***', 'NOPE'), null);
+});
+
+test('resolveTargetName prefers IDIA mirror, falls back on failure, and stops on 200 not-found', async () => {
+  const originalFetch = globalThis.fetch;
+  try {
+    const called: string[] = [];
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      const url = String(input);
+      called.push(url);
+      if (url.startsWith(SESAME_MIRROR_URLS[0])) {
+        throw new Error('simulated IDIA error');
+      }
+      return new Response('%I.0 Vega\n%J 279.23473479 +38.78368896\n', { status: 200 });
+    }) as typeof fetch;
+
+    const hit = await resolveTargetName('Vega');
+    assert.ok(hit !== null);
+    assert.equal(hit.canonicalName, 'Vega');
+    assert.equal(called.length, 2);
+    assert.ok(called[0].startsWith('https://vizier.idia.ac.za/'));
+    assert.ok(called[1].startsWith('https://cds.unistra.fr/'));
+
+    const notFoundCalls: string[] = [];
+    globalThis.fetch = (async (input: string | URL | Request) => {
+      notFoundCalls.push(String(input));
+      return new Response('# NOPE\n! *** NNNothing found ***', { status: 200 });
+    }) as typeof fetch;
+
+    const miss = await resolveTargetName('NO_SUCH_OBJECT_XYZ');
+    assert.equal(miss, null);
+    assert.equal(notFoundCalls.length, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });
 
 test('script and CSV export include only Level 2 URLs and MD5 checksums', () => {

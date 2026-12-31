@@ -83,7 +83,7 @@ export interface ResolvedTarget {
   ra: number;
   dec: number;
   objectType?: string;
-  resolver: 'SIMBAD/NED' | 'Offline Alias';
+  resolver: 'SIMBAD/NED';
 }
 
 export interface UvitFilterSpec {
@@ -100,7 +100,12 @@ export interface UvitFilterSpec {
 
 export const ISSDC_DATA_BASE = 'https://data.issdc.gov.in/as1/data/uvit/';
 export const ISSDC_METADATA_URL = 'https://data.issdc.gov.in/as1/meta_data/uvit/';
-export const SESAME_BASE_URL = 'https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/SNV?';
+export const SESAME_BASE_URL = 'https://vizier.idia.ac.za/viz-bin/nph-sesame/-oI/SNV?';
+export const SESAME_MIRROR_URLS: readonly string[] = [
+  SESAME_BASE_URL,
+  'https://cds.unistra.fr/cgi-bin/nph-sesame/-oI/SNV?',
+  'https://vizier.cfa.harvard.edu/viz-bin/nph-sesame/-oI/SNV?',
+];
 
 export const UVIT_FILTER_SPECS: UvitFilterSpec[] = [
   { code: 'FUV-F1', channel: 'FUV', slot: 'F1', oldName: 'CaF2-1', newName: 'F148W', name: 'F148W (CaF2-1)', lambdaEffNm: 148.1, bandwidthNm: 50.0, notes: 'Broadband far-UV' },
@@ -123,36 +128,6 @@ export const UVIT_FILTER_SPECS: UvitFilterSpec[] = [
   { code: 'VIS-F4', channel: 'VIS', slot: 'F4', oldName: 'ND1', newName: 'V435ND', name: 'V435ND (ND1)', lambdaEffNm: 435.4, bandwidthNm: 220.0, notes: 'Neutral density attenuation (bright-star tracking)' },
   { code: 'VIS-F5', channel: 'VIS', slot: 'F5', oldName: 'BK7', newName: 'V420W', name: 'V420W (BK7)', lambdaEffNm: 420.0, bandwidthNm: 220.0, notes: 'Broadband optical aspect tracking' },
 ];
-
-const LOCAL_TARGET_ALIASES: Record<string, { canonicalName: string; ra: number; dec: number; objectType: string }> = {
-  m31: { canonicalName: 'M 31 (Andromeda Galaxy)', ra: 10.684708, dec: 41.26875, objectType: 'AGN' },
-  andromeda: { canonicalName: 'M 31 (Andromeda Galaxy)', ra: 10.684708, dec: 41.26875, objectType: 'AGN' },
-  andromedagalaxy: { canonicalName: 'M 31 (Andromeda Galaxy)', ra: 10.684708, dec: 41.26875, objectType: 'AGN' },
-  lmc: { canonicalName: 'Large Magellanic Cloud', ra: 80.894167, dec: -69.756111, objectType: 'G' },
-  largemagellaniccloud: { canonicalName: 'Large Magellanic Cloud', ra: 80.894167, dec: -69.756111, objectType: 'G' },
-  smc: { canonicalName: 'Small Magellanic Cloud', ra: 13.158333, dec: -72.800278, objectType: 'G' },
-  smallmagellaniccloud: { canonicalName: 'Small Magellanic Cloud', ra: 13.158333, dec: -72.800278, objectType: 'G' },
-  m1: { canonicalName: 'M 1 (Crab Nebula)', ra: 83.633083, dec: 22.0145, objectType: 'SNR' },
-  crab: { canonicalName: 'M 1 (Crab Nebula)', ra: 83.633083, dec: 22.0145, objectType: 'SNR' },
-  crabnebula: { canonicalName: 'M 1 (Crab Nebula)', ra: 83.633083, dec: 22.0145, objectType: 'SNR' },
-  m33: { canonicalName: 'M 33 (Triangulum Galaxy)', ra: 23.462042, dec: 30.659942, objectType: 'G' },
-  triangulum: { canonicalName: 'M 33 (Triangulum Galaxy)', ra: 23.462042, dec: 30.659942, objectType: 'G' },
-  m51: { canonicalName: 'M 51 (Whirlpool Galaxy)', ra: 202.469575, dec: 47.195258, objectType: 'G' },
-  whirlpool: { canonicalName: 'M 51 (Whirlpool Galaxy)', ra: 202.469575, dec: 47.195258, objectType: 'G' },
-  m81: { canonicalName: 'M 81 (Bode Galaxy)', ra: 148.888221, dec: 69.065295, objectType: 'AGN' },
-  m82: { canonicalName: 'M 82 (Cigar Galaxy)', ra: 148.968458, dec: 69.679703, objectType: 'G' },
-  m87: { canonicalName: 'M 87 (Virgo A)', ra: 187.705931, dec: 12.391123, objectType: 'AGN' },
-  m101: { canonicalName: 'M 101 (Pinwheel Galaxy)', ra: 210.802429, dec: 54.34875, objectType: 'G' },
-  m104: { canonicalName: 'M 104 (Sombrero Galaxy)', ra: 189.997633, dec: -11.623054, objectType: 'AGN' },
-  sombrero: { canonicalName: 'M 104 (Sombrero Galaxy)', ra: 189.997633, dec: -11.623054, objectType: 'AGN' },
-  '3c273': { canonicalName: '3C 273', ra: 187.277915, dec: 2.052388, objectType: 'QSO' },
-  omegacen: { canonicalName: 'NGC 5139 (Omega Centauri)', ra: 201.697, dec: -47.479472, objectType: 'GlC' },
-  omegacentauri: { canonicalName: 'NGC 5139 (Omega Centauri)', ra: 201.697, dec: -47.479472, objectType: 'GlC' },
-  '47tuc': { canonicalName: 'NGC 104 (47 Tucanae)', ra: 6.023625, dec: -72.081283, objectType: 'GlC' },
-  etacar: { canonicalName: 'Eta Carinae', ra: 161.264958, dec: -59.684431, objectType: 'Star' },
-  etacarinae: { canonicalName: 'Eta Carinae', ra: 161.264958, dec: -59.684431, objectType: 'Star' },
-  ngc188: { canonicalName: 'NGC 188', ra: 11.798, dec: 85.244, objectType: 'OpC' },
-};
 
 export function normalizeCatalogText(value: string): string {
   return value
@@ -204,35 +179,25 @@ export async function resolveTargetName(query: string): Promise<ResolvedTarget |
   const trimmed = query.trim();
   if (!trimmed) return null;
 
-  try {
+  for (const baseUrl of SESAME_MIRROR_URLS) {
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 5000);
-    const res = await fetch(`${SESAME_BASE_URL}${encodeURIComponent(trimmed)}`, {
-      mode: 'cors',
-      signal: controller.signal,
-    });
-    clearTimeout(timer);
-    if (res.ok) {
-      const text = await res.text();
-      const parsed = parseSesameResponse(text, trimmed);
-      if (parsed) return parsed;
+    const timer = setTimeout(() => controller.abort(), 10000);
+    try {
+      const res = await fetch(`${baseUrl}${encodeURIComponent(trimmed)}`, {
+        mode: 'cors',
+        signal: controller.signal,
+      });
+      if (res.ok) {
+        const text = await res.text();
+        return parseSesameResponse(text, trimmed);
+      }
+    } catch {
+      // Try next Sesame mirror when the current endpoint fails or times out
+    } finally {
+      clearTimeout(timer);
     }
-  } catch {
-    // Fall back to offline target alias table when network/Sesame is unreachable
   }
 
-  const normalized = normalizeCatalogText(trimmed);
-  const alias = LOCAL_TARGET_ALIASES[normalized];
-  if (alias) {
-    return {
-      query: trimmed,
-      canonicalName: alias.canonicalName,
-      ra: alias.ra,
-      dec: alias.dec,
-      objectType: alias.objectType,
-      resolver: 'Offline Alias',
-    };
-  }
   return null;
 }
 
