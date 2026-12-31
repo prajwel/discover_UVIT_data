@@ -12,6 +12,7 @@ import { InspectorDrawer } from './components/InspectorDrawer';
 import { Level2Guide } from './components/Level2Guide';
 import { ObservationTable } from './components/ObservationTable';
 import { SkyMap } from './components/SkyMap';
+import { UvitShowcase } from './components/UvitShowcase';
 import {
   ArchivePayload,
   FilterCriteria,
@@ -317,6 +318,22 @@ export default function App() {
     }
   };
 
+  const handleExploreCatalog = () => {
+    const el = document.getElementById('catalog-workspace');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
+  const handleSearchShowcaseTarget = (catalogQuery: string) => {
+    setResolvedTarget(null);
+    setResolveError(null);
+    setCriteria({ ...INITIAL_FILTERS, query: catalogQuery });
+    setSortField('t0');
+    setSortDir('desc');
+    setPage(1);
+    const el = document.getElementById('catalog-workspace');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <div id="top" className="min-h-screen flex flex-col mast-canvas-bg text-[#141E26]">
       <Header
@@ -326,31 +343,21 @@ export default function App() {
         onOpenQueueModal={() => setQueueModalOpen(true)}
       />
 
+      {activeView === 'catalog' && (
+        <UvitShowcase
+          metadataDate={payload?.generatedAt ? payload.generatedAt.slice(0, 10) : null}
+          onExploreCatalog={handleExploreCatalog}
+          onSearchTarget={handleSearchShowcaseTarget}
+        />
+      )}
+
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 py-6 sm:px-6 space-y-5">
         {activeView === 'guide' ? (
           <Level2Guide onBackToCatalog={() => selectView('catalog')} />
         ) : (
           <>
-        {/* Intro + 4-Cell Telemetry Strip */}
+        {/* DR v7 Paper + ISSDC Disclaimer + 4-Cell Telemetry Strip */}
         <section className="space-y-4">
-          <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
-            <div className="space-y-1.5 max-w-3xl">
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-wide text-[#141E26] [text-wrap:balance]">
-                  UVIT Data Discovery Portal
-                </h1>
-                <span className="inline-block bg-[#00617E] px-3 py-1 font-display text-lg sm:text-xl font-semibold tracking-wide text-white">
-                  AstroSat · UVIT Level 2 (DR v7)
-                </span>
-              </div>
-              <p className="text-sm text-[#2C3E4A]">
-                Resolve astronomical target names via SIMBAD/NED, search J2000 sky coordinates, filter by passband, and link directly to Level 2 products hosted at ISSDC.
-              </p>
-            </div>
-            <div className="text-xs text-[#4A6270] font-mono tabular-nums shrink-0">
-              Metadata index: {payload?.generatedAt ? payload.generatedAt.slice(0, 10) : '—'}
-            </div>
-          </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-3">
             <div className="lg:col-span-7 border border-[#8CB9CB] bg-[#EBF3F7] px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -461,7 +468,7 @@ export default function App() {
             </div>
           </div>
         ) : (
-          <div className="flex flex-col lg:flex-row gap-5 items-start">
+          <div id="catalog-workspace" className="flex flex-col lg:flex-row gap-5 items-start scroll-mt-20">
             <FilterBar
               criteria={criteria}
               years={availableYears}

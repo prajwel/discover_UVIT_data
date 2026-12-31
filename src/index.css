@@ -51,3 +51,21 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #00617e;
 }
+
+.uvit-gpu-layer {
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(0, 0, 0);
+}
+
+.uvit-gpu-fade {
+  will-change: opacity;
+  backface-visibility: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uvit-gpu-layer {
+    will-change: auto;
+  }
+}
+
