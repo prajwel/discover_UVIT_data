@@ -59,7 +59,6 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
   onSearchTarget,
 }) => {
   const [activeBeatIdx, setActiveBeatIdx] = useState(0);
-  const [hoveredAssetId, setHoveredAssetId] = useState<ShowcaseAssetId | null>(null);
   const [paused, setPaused] = useState<boolean>(() => getPrefersReducedMotion());
 
   const stageRef = useRef<HTMLDivElement | null>(null);
@@ -69,12 +68,12 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
   // Cached GPU-friendly textures keyed by panel index (0..4)
   const texturesRef = useRef<Array<CanvasImageSource | null>>([null, null, null, null, null]);
 
-  // Single persistent rAF state — never restarted on hover or beat change
+  // Single persistent rAF state — never restarted on beat change
   const sizeRef = useRef<{ w: number; h: number; dpr: number }>({ w: 1440, h: 460, dpr: 1 });
   const timeSecRef = useRef<number>(0);
   const lastFrameMsRef = useRef<number | null>(null);
   const pausedRef = useRef<boolean>(paused);
-  const hoveredIdRef = useRef<ShowcaseAssetId | null>(null);
+  const readoutLockedRef = useRef<boolean>(false);
   const beatIdxRef = useRef<number>(0);
   const displayedWeightsRef = useRef<[number, number, number, number, number]>([
     ...MONTAGE_BEATS[0].weights,
@@ -92,13 +91,8 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
     dirtyRef.current = true;
   }, [paused]);
 
-  useEffect(() => {
-    hoveredIdRef.current = hoveredAssetId;
-    dirtyRef.current = true;
-  }, [hoveredAssetId]);
-
   const drawFrame = useCallback(
-    (timeSec: number, weights: readonly number[], focusId: ShowcaseAssetId | null, dt: number) => {
+    (timeSec: number, weights: readonly number[], dt: number) => {
       const canvas = canvasRef.current;
       if (!canvas) return;
       if (!ctxRef.current) {
@@ -116,7 +110,7 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
       ctx.fillStyle = '#03060B';
       ctx.fillRect(0, 0, w, h);
 
-      const frames = computeMontageFrames(timeSec, weights, w, h, focusId);
+      const frames = computeMontageFrames(timeSec, weights, w, h, null);
       const seams: Array<{ id: ShowcaseAssetId; u0: number; u1: number }> = [];
       const dimDamp = 1 - Math.exp(-Math.max(0.016, dt) * 4.5);
 
@@ -259,7 +253,7 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
       canvas.height = Math.round(h * dpr);
       sizeRef.current = { w, h, dpr };
       dirtyRef.current = true;
-      drawFrame(timeSecRef.current, displayedWeightsRef.current, hoveredIdRef.current, 0.016);
+      drawFrame(timeSecRef.current, displayedWeightsRef.current, 0.016);
     };
 
     resize();
@@ -283,8 +277,7 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
       lastFrameMsRef.current = nowMs;
 
       const isPaused = pausedRef.current;
-      const hoverId = hoveredIdRef.current;
-      const needsWork = !isPaused || settlingRef.current || hoverId !== null || dirtyRef.current;
+      const needsWork = !isPaused || settlingRef.current || dirtyRef.current;
       if (!needsWork) return;
 
       dirtyRef.current = false;
@@ -292,26 +285,12 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
         timeSecRef.current += dt;
       }
 
-      let targetWeights: [number, number, number, number, number];
-      let nextBeatIdx = beatIdxRef.current;
-
-      if (hoverId) {
-        const hoverBeatIdx = getBeatIndexForAsset(hoverId);
-        const base =
-          hoverBeatIdx >= 0 ? MONTAGE_BEATS[hoverBeatIdx].weights : MONTAGE_BEATS[0].weights;
-        targetWeights = sampleBeatWeights(
-          timeSecRef.current,
-          targetScratchRef.current,
-          base
-        ).weights;
-      } else {
-        const sampled = sampleBeatWeights(timeSecRef.current, targetScratchRef.current);
-        targetWeights = sampled.weights;
-        nextBeatIdx = sampled.beatIndex;
-      }
+      const sampled = sampleBeatWeights(timeSecRef.current, targetScratchRef.current);
+      const targetWeights = sampled.weights;
+      const nextBeatIdx = sampled.beatIndex;
 
       // Smooth frame-rate-independent exponential damping across variable widths
-      const damp = 1 - Math.exp(-Math.max(0.008, dt) * (hoverId ? 4.2 : 3.2));
+      const damp = 1 - Math.exp(-Math.max(0.008, dt) * 3.2);
       const cur = displayedWeightsRef.current;
       let maxDiff = 0;
       for (let i = 0; i < 5; i++) {
@@ -323,16 +302,16 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
       const norm = normalizeWeights(cur);
       for (let i = 0; i < 5; i++) cur[i] = norm[i];
 
-      if (isPaused && hoverId === null && maxDiff < 0.0004) {
+      if (isPaused && maxDiff < 0.0004) {
         settlingRef.current = false;
       }
 
-      if (!hoverId && nextBeatIdx !== beatIdxRef.current) {
+      if (!readoutLockedRef.current && nextBeatIdx !== beatIdxRef.current) {
         beatIdxRef.current = nextBeatIdx;
         setActiveBeatIdx(nextBeatIdx);
       }
 
-      drawFrame(timeSecRef.current, cur, hoverId, dt);
+      drawFrame(timeSecRef.current, cur, dt);
     };
 
     rafId = window.requestAnimationFrame(tick);
@@ -360,27 +339,6 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
     });
   };
 
-  const handleStagePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.pointerType === 'touch') return;
-    const el = stageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.width <= 0) return;
-    const u = (e.clientX - rect.left) / rect.width;
-    const hit = lastSeamsRef.current.find((s) => u >= s.u0 && u <= s.u1);
-    if (hit && hit.id !== hoveredIdRef.current) {
-      settlingRef.current = true;
-      setHoveredAssetId(hit.id);
-    }
-  };
-
-  const handleStagePointerLeave = () => {
-    if (hoveredIdRef.current !== null) {
-      settlingRef.current = true;
-      setHoveredAssetId(null);
-    }
-  };
-
   const handleStageClick = (e: React.MouseEvent<HTMLDivElement>) => {
     const target = e.target as HTMLElement | null;
     if (target?.closest('button, a')) return;
@@ -397,7 +355,7 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
   };
 
   const currentBeat = MONTAGE_BEATS[activeBeatIdx];
-  const readoutAssetId = hoveredAssetId ?? currentBeat.featuredAssetId ?? null;
+  const readoutAssetId = currentBeat.featuredAssetId ?? null;
   const readoutAsset = readoutAssetId ? SHOWCASE_ASSETS[readoutAssetId] : null;
   const readoutTitle = readoutAsset ? readoutAsset.title : currentBeat.label;
   const readoutSubtitle = readoutAsset ? readoutAsset.subtitle : currentBeat.caption;
@@ -409,13 +367,10 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
       data-testid="uvit-showcase"
       data-beat-index={activeBeatIdx}
       data-paused={paused ? 'true' : 'false'}
-      data-hovered-asset={hoveredAssetId ?? ''}
       className="relative w-full overflow-hidden bg-[#03060B] border-b border-[#1D3242]"
     >
       <div
         ref={stageRef}
-        onPointerMove={handleStagePointerMove}
-        onPointerLeave={handleStagePointerLeave}
         onClick={handleStageClick}
         className="relative h-[430px] sm:h-[420px] lg:h-[460px] w-full overflow-hidden bg-[#03060B] cursor-pointer"
       >
@@ -501,7 +456,16 @@ export const UvitShowcase: React.FC<UvitShowcaseProps> = ({
             </div>
 
             {/* Bottom-right active target / montage readout */}
-            <div className="flex flex-wrap items-center justify-between sm:justify-end gap-x-3 gap-y-1 text-right">
+            <div
+              className="flex flex-wrap items-center justify-between sm:justify-end gap-x-3 gap-y-1 text-right"
+              onPointerEnter={() => {
+                readoutLockedRef.current = true;
+              }}
+              onPointerLeave={() => {
+                readoutLockedRef.current = false;
+                dirtyRef.current = true;
+              }}
+            >
               <div className="min-w-0 text-left sm:text-right">
                 <div className="text-xs font-semibold tracking-wide text-white leading-tight truncate">
                   {readoutTitle}
